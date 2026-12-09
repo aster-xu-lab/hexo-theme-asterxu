@@ -7,7 +7,9 @@ page.banner_img_height = theme.archive.banner_img_height
 page.banner_mask_alpha = theme.archive.banner_mask_alpha
 var archiveHeading = page.year ? page.year + ' 年' + (page.month ? ' ' + page.month + ' 月' : '') + '文章' : '全部文章'
 var archiveTotal = page.posts.length
-page.title = archiveHeading
+var pageSuffix = page.current > 1 ? '（第 ' + page.current + ' 页）' : ''
+page.title = archiveHeading + pageSuffix
+page.description = '归档：' + archiveHeading + '，共 ' + archiveTotal + ' 篇文章。' + pageSuffix
 %>
 
 <%- partial('_partials/archive-list.ejs', { params: {

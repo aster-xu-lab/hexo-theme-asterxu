@@ -7,6 +7,7 @@ page.banner_img = theme.category.banner_img
 page.banner_img_height = theme.category.banner_img_height
 page.banner_mask_alpha = theme.category.banner_mask_alpha
 var curCats = site.categories.filter(cat => cat.length).data.sort(function (a, b) { return b.length - a.length })
+page.description = '站内全部文章的分类总览，共 ' + curCats.length + ' 个分类。'
 %>
 
 <div class="ax-page ax-list">

@@ -1,14 +1,20 @@
 <%
 page.layout = "tag"
 page.hide_banner = true
-page.title = [__('tag.title'), page.tag].join(" - ")
+var tagBase = String(page.base || page.path || '').replace(/index\.html$/, '')
+var tagNode = site.tags.filter(function (item) { return item.path === tagBase }).data[0]
+if (!tagNode) {
+  tagNode = site.tags.find({name: page.tag}).filter(function (item) { return item.length }).data[0]
+}
+var tagTotal = tagNode ? tagNode.posts.length : 0
+var pageSuffix = page.current > 1 ? '（第 ' + page.current + ' 页）' : ''
+
+page.title = [__('tag.title'), page.tag + pageSuffix].join(" - ")
 page.subtitle = [__('tag.subtitle'), page.tag].join(" - ")
+page.description = '标签「' + page.tag + '」下的全部文章，共 ' + tagTotal + ' 篇。' + pageSuffix
 page.banner_img = theme.tag.banner_img
 page.banner_img_height = theme.tag.banner_img_height
 page.banner_mask_alpha = theme.tag.banner_mask_alpha
-
-var tag = site.tags.find({name: page.tag}).filter(tag => tag.length).data[0]
-var tagTotal = tag ? tag.posts.length : 0
 %>
 
 <%- partial('_partials/archive-list.ejs', { params: {

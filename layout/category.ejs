@@ -1,14 +1,32 @@
 <%
 page.layout = "category"
 page.hide_banner = true
-page.title = [__('category.title'), page.category].join(" - ")
-page.subtitle = [__('category.subtitle'), page.category].join(" - ")
+
+// 分类页按完整层级取标题：嵌套分类（如 架构设计/分布式系统）不能再与顶层同名分类共用 title
+var categoryBase = String(page.base || page.path || '').replace(/index\.html$/, '')
+var categoryNode = site.categories.filter(function (cat) { return cat.path === categoryBase }).data[0]
+if (!categoryNode) {
+  categoryNode = site.categories.find({name: page.category}).filter(function (cat) { return cat.length }).data[0]
+}
+var categoryNames = []
+var chainNode = categoryNode
+while (chainNode) {
+  categoryNames.unshift(chainNode.name)
+  var parentId = chainNode.parent
+  chainNode = parentId
+    ? site.categories.filter(function (cat) { return String(cat._id) === String(parentId) }).data[0]
+    : null
+}
+var categoryLabel = categoryNames.length ? categoryNames.join(' / ') : page.category
+var catTotal = categoryNode ? categoryNode.posts.length : 0
+var pageSuffix = page.current > 1 ? '（第 ' + page.current + ' 页）' : ''
+
+page.title = [__('category.title'), categoryLabel + pageSuffix].join(" - ")
+page.subtitle = [__('category.subtitle'), categoryLabel].join(" - ")
+page.description = '分类「' + categoryLabel + '」下的全部文章，共 ' + catTotal + ' 篇。' + pageSuffix
 page.banner_img = theme.category.banner_img
 page.banner_img_height = theme.category.banner_img_height
 page.banner_mask_alpha = theme.category.banner_mask_alpha
-
-var cat = site.categories.find({name: page.category}).filter(cat => cat.length).data[0]
-var catTotal = cat ? cat.posts.length : 0
 %>
 
 <%- partial('_partials/archive-list.ejs', { params: {

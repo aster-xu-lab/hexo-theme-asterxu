@@ -6,16 +6,7 @@
 
 <%- partial('_partials/plugins/typed.ejs') %>
 
-<% if (theme.lazyload.enable){ %>
-  <% if (theme.lazyload.onlypost) { %>
-    <% if (is_post() || is_page()) { %>
-      <%- js_ex(theme.static_prefix.internal_js, 'img-lazyload.js') %>
-    <% } %>
-  <% } else { %>
-    <%- js_ex(theme.static_prefix.internal_js, 'img-lazyload.js') %>
-  <% } %>
-<% } %>
-
+<!-- 图片已在主题侧使用原生 loading="lazy"，不再需要 img-lazyload.js 触发加载 -->
 <% var script_snippets = deduplicate(page.script_snippets) %>
 <% for (var idx = 0; idx < script_snippets.length; idx++) { %>
   <%- script_snippets[idx] %>

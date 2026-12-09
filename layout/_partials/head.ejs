@@ -14,10 +14,14 @@ description = description || config.description
 if (description) {
   description = strip_html(description).replace(/\s+/g, ' ').trim().substring(0, 200).trim()
 }
+var inLanguage = page.lang || page.language || config.language
+var defaultOgImage = full_url_for('/img/og-default.jpg')
 var ogImage = page.og_img || page.index_img
 var ogImagePath = ogImage ? String(ogImage).replace(/#.*$/, '') : ogImage
+var ogImageUrl = ogImagePath ? full_url_for(ogImagePath) : defaultOgImage
 var canonicalPath = String(page.canonical_path || page.path || '').replace(/index\.html$/, '')
 var canonicalUrl = full_url_for(canonicalPath)
+var aboutUrl = full_url_for('/about/')
 var ogConfig = Object.assign({
   image: ogImagePath && url_for(ogImagePath),
   description: description,
@@ -27,15 +31,75 @@ var ogHtml = ''
 if (theme.open_graph.enable) {
   ogHtml = open_graph(ogConfig)
   if (!ogHtml.includes('property="og:image"')) {
-    ogHtml = open_graph(Object.assign({}, ogConfig, { image: url_for('/img/default.png') }))
+    ogHtml = open_graph(Object.assign({}, ogConfig, { image: url_for('/img/og-default.jpg') }))
   }
   ogHtml = ogHtml.replace(/(<meta (?:property="og:image"|name="twitter:image") content="[^"]*)#[^"]*"/g, '$1"')
+}
+// JSON-LD：JSON.stringify 后把 < 转义为 \u003c，避免提前闭合 script 标签
+var toJsonLd = function (data) {
+  return JSON.stringify(data).replace(/</g, '\\u003c')
+}
+var publisherLogo = { '@type': 'ImageObject', url: defaultOgImage }
+var articleLd = null
+if (is_post()) {
+  articleLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: page.title,
+    datePublished: date_xml(page.date),
+    dateModified: date_xml(page.updated || page.date),
+    author: { '@type': 'Person', name: page.author || config.author, url: aboutUrl },
+    publisher: { '@type': 'Organization', name: config.title, logo: publisherLogo },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
+    image: ogImageUrl,
+    description: description,
+    inLanguage: inLanguage
+  }
+}
+var breadcrumbLd = null
+if (is_post()) {
+  var postCategory = page.categories && page.categories.length ? page.categories.first() : null
+  var breadcrumbItems = [
+    { '@type': 'ListItem', position: 1, name: '首页', item: full_url_for('/') }
+  ]
+  if (postCategory) {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: postCategory.name,
+      item: full_url_for(postCategory.path)
+    })
+  }
+  breadcrumbItems.push({
+    '@type': 'ListItem',
+    position: breadcrumbItems.length + 1,
+    name: page.title,
+    item: canonicalUrl
+  })
+  breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbItems
+  }
+}
+var websiteLd = null
+if (is_home() && (!page.current || page.current === 1)) {
+  websiteLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: config.title,
+    url: full_url_for('/'),
+    inLanguage: inLanguage,
+    publisher: { '@type': 'Organization', name: config.title, logo: publisherLogo }
+  }
 }
 %>
 
 <head>
   <meta charset="UTF-8">
-
+  <% if (page.layout === '404') { %>
+    <meta name="robots" content="noindex">
+  <% } %>
 
   <link rel="apple-touch-icon" sizes="76x76" href="<%= url_for(theme.apple_touch_icon) %>">
   <link rel="icon" href="<%= url_for(theme.favicon) %>">
@@ -57,17 +121,14 @@ if (theme.open_graph.enable) {
   <% } else { %>
     <meta name="description" content="<%= description %>">
   <% } %>
-  <% if (is_post()) { %>
-    <script type="application/ld+json"><%- JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'Article',
-      headline: page.title,
-      datePublished: date_xml(page.date),
-      dateModified: date_xml(page.updated || page.date),
-      author: { '@type': 'Person', name: page.author || config.author },
-      publisher: { '@type': 'Organization', name: config.title },
-      mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl }
-    }).replace(/</g, '\\u003c') %></script>
+  <% if (articleLd) { %>
+    <script type="application/ld+json"><%- toJsonLd(articleLd) %></script>
+  <% } %>
+  <% if (breadcrumbLd) { %>
+    <script type="application/ld+json"><%- toJsonLd(breadcrumbLd) %></script>
+  <% } %>
+  <% if (websiteLd) { %>
+    <script type="application/ld+json"><%- toJsonLd(websiteLd) %></script>
   <% } %>
   <% if ((theme.post.meta.views.enable && theme.post.meta.views.source === 'busuanzi')
     || (theme.footer.statistics.enable && theme.footer.statistics.source === 'busuanzi')) { %>

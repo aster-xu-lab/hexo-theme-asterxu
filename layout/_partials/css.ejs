@@ -8,7 +8,9 @@
 
 <%- css_ex(theme.static_prefix.internal_css, 'main.css') %>
 
-<% if (theme.code.highlight.enable) { %>
+// 只有真正渲染出代码块/行内代码的页面才加载高亮样式，列表页与首页省去一次阻塞请求
+<% var needsHighlight = is_post() || (page.content && /<pre[\s>]|<code[\s>]/.test(page.content)) %>
+<% if (theme.code.highlight.enable && needsHighlight) { %>
   <%- css_ex(theme.static_prefix.internal_css, 'highlight.css', 'id="highlight-css"') %>
   <% if (theme.dark_mode.enable) { %>
     <%- css_ex(theme.static_prefix.internal_css, 'highlight-dark.css', 'id="highlight-css-dark"') %>

@@ -1,12 +1,8 @@
 'use strict';
 
-const urlJoin = require('../../utils/url-join');
-
 module.exports = (hexo) => {
   const config = hexo.theme.config;
-  const loadingImage = urlJoin(hexo.config.root, config.lazyload.loading_img
-    || urlJoin(config.static_prefix.internal_img, 'loading.gif'));
-  if (!config.lazyload || !config.lazyload.enable || !loadingImage) {
+  if (!config.lazyload || !config.lazyload.enable) {
     return;
   }
   if (config.lazyload.onlypost) {
@@ -15,7 +11,7 @@ module.exports = (hexo) => {
         return;
       }
       if (page.lazyload !== false) {
-        page.content = lazyImages(page.content, loadingImage);
+        page.content = lazyImages(page.content);
         page.content = lazyComments(page.content);
       }
       return page;
@@ -23,7 +19,7 @@ module.exports = (hexo) => {
   } else {
     hexo.extend.filter.register('after_render:html', (html, data) => {
       if (!data.page || data.page.lazyload !== false) {
-        html = lazyImages(html, loadingImage);
+        html = lazyImages(html);
         html = lazyComments(html);
         return html;
       }
@@ -31,12 +27,19 @@ module.exports = (hexo) => {
   }
 };
 
-const lazyImages = (htmlContent, loadingImage) => {
-  return htmlContent.replace(/<img[^>]+?src=(".*?")[^>]*?>/gims, (str, p1) => {
-    if (/lazyload/i.test(str)) {
+// 原生懒加载：不再注入占位图 srcset，改用 loading/decoding 属性。
+// 这样无 JS 或 JS 失败时真实图片仍会被请求，LCP 也不依赖 DOMContentLoaded 之后执行的脚本。
+// 主题配置 lazyload.loading_img / lazyload.offset_factor 仍保留以兼容旧配置，但不再读取。
+const lazyImages = (htmlContent) => {
+  return htmlContent.replace(/<img\b[^>]*>/gims, (str) => {
+    if (/\blazyload\b/i.test(str)) {
       return str;
     }
-    return str.replace(p1, `${p1} srcset="${loadingImage}" lazyload`);
+    // 已有 loading 属性（例如文章手写 loading="eager"）时不覆盖作者意图
+    if (/(?:^|\s)loading\s*=/i.test(str)) {
+      return str;
+    }
+    return str.replace(/<img\b/i, (tag) => `${tag} loading="lazy" decoding="async"`);
   });
 };
 
