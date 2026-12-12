@@ -136,11 +136,7 @@ var axNavIconMap = {
                 <a href="<%= url_for(subEach.link) %>" target="<%= subEach.target || '_self' %>">
                   <div class="mobile-grid-item">
                     <% var mobileIcon = axNavIconMap[subEach.icon] %>
-                    <% if (mobileIcon) { %>
-                      <svg class="ax-nav-ico" aria-hidden="true" focusable="false"><use href="#<%= mobileIcon %>"></use></svg>
-                    <% } else { %>
-                      <svg class="ax-nav-ico" aria-hidden="true" focusable="false"><use href="#ax-icon-link"></use></svg>
-                    <% } %>
+                    <svg class="ax-nav-ico" aria-hidden="true" focusable="false"><use href="#<%= mobileIcon || 'ax-icon-link' %>"></use></svg>
                     <span><%- subGridText %></span>
                   </div>
                 </a>
@@ -151,11 +147,7 @@ var axNavIconMap = {
               <a href="<%= url_for(each.link) %>" target="<%= each.target || '_self' %>">
                 <div class="mobile-grid-item">
                   <% var mobileIcon = axNavIconMap[each.icon] %>
-                  <% if (mobileIcon) { %>
-                    <svg class="ax-nav-ico" aria-hidden="true" focusable="false"><use href="#<%= mobileIcon %>"></use></svg>
-                  <% } else { %>
-                    <svg class="ax-nav-ico" aria-hidden="true" focusable="false"><use href="#ax-icon-link"></use></svg>
-                  <% } %>
+                  <svg class="ax-nav-ico" aria-hidden="true" focusable="false"><use href="#<%= mobileIcon || 'ax-icon-link' %>"></use></svg>
                   <span><%- gridText %></span>
                 </div>
               </a>
