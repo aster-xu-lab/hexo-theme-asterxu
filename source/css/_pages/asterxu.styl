@@ -393,6 +393,10 @@ body:has(.ax-page) #nprogress
   color var(--ax-muted)
   font-size 1.0625rem
 
+.ax-home .ax-lead
+  max-width 38rem
+  line-height 1.7
+
 .ax-hero .ax-lead:last-child
   margin-bottom 0
 
@@ -1424,6 +1428,47 @@ body:has(.ax-page) #nprogress
 .ax-doc__content
   max-width 820px
 
+.ax-doc-layout
+  display grid
+  grid-template-columns minmax(0, 820px) 232px
+  justify-content space-between
+  gap 48px
+  align-items start
+
+  .ax-doc__content
+    grid-column 1
+    grid-row 1
+    max-width none
+
+.ax-doc-nav
+  max-height calc(100vh - 120px)
+  overflow-y auto
+
+  .ax-archive-nav__link
+    font-family inherit
+
+.ax-doc-nav__label
+  overflow hidden
+  text-overflow ellipsis
+  white-space nowrap
+
+.ax-doc-nav__back
+  margin 16px 0 0
+  padding-top 12px
+  border-top 1px solid var(--ax-line-soft)
+  font-size .8125rem
+
+  a
+    color var(--ax-muted)
+    text-decoration none
+    transition color .18s ease
+
+    &:hover
+      color var(--ax-accent)
+
+.ax-doc .ax-prose h2[id]
+  scroll-margin-top 96px
+
 // ---------------------------------------------------------------------------
 // 搜索弹窗
 // ---------------------------------------------------------------------------
@@ -2054,6 +2099,19 @@ body:has(.ax-404)
 
   .ax-archive-layout
     display block
+
+  .ax-doc-layout
+    display block
+
+  .ax-doc-nav
+    max-height none
+    overflow visible
+
+  .ax-doc-nav__back
+    display none
+
+  .ax-doc .ax-prose h2[id]
+    scroll-margin-top 136px
 
   .ax-archive-nav
     position sticky

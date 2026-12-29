@@ -239,14 +239,18 @@ AsterXuTheme.events = {
   },
 
   registerArchiveYearNavEvent: function() {
-    var nav = document.querySelector('.ax-archive-nav');
+    var nav = document.querySelector('.ax-archive-nav, .ax-subnav');
     if (!nav) {
       return;
     }
-    var headings = Array.prototype.slice.call(document.querySelectorAll('.ax-archive__year[id]'));
-    var links = Array.prototype.slice.call(nav.querySelectorAll('.ax-archive-nav__link[data-year-target]'));
-    var list = nav.querySelector('.ax-archive-nav__list');
-    if (!headings.length || !links.length) {
+    var links = Array.prototype.slice.call(nav.querySelectorAll('[data-year-target], [data-nav-target]'));
+    var list = nav.querySelector('.ax-archive-nav__list, .ax-subnav__list');
+    var entries = links.map(function(link) {
+      var id = link.getAttribute('data-year-target') || link.getAttribute('data-nav-target');
+      var el = id ? document.getElementById(id) : null;
+      return el ? { id: id, link: link, el: el } : null;
+    }).filter(Boolean);
+    if (!entries.length) {
       return;
     }
     var activeId = '';
@@ -256,27 +260,32 @@ AsterXuTheme.events = {
       }
       activeId = id;
       var activeLink = null;
-      links.forEach(function(link) {
-        var matched = link.getAttribute('data-year-target') === id;
-        link.classList.toggle('is-active', matched);
+      entries.forEach(function(entry) {
+        var matched = entry.id === id;
+        entry.link.classList.toggle('is-active', matched);
         if (matched) {
-          link.setAttribute('aria-current', 'location');
-          activeLink = link;
+          entry.link.setAttribute('aria-current', 'location');
+          activeLink = entry.link;
         } else {
-          link.removeAttribute('aria-current');
+          entry.link.removeAttribute('aria-current');
         }
       });
-      if (activeLink && list && window.innerWidth < 992) {
+      if (activeLink && list && list.scrollWidth > list.clientWidth) {
         var targetLeft = activeLink.offsetLeft - (list.clientWidth - activeLink.offsetWidth) / 2;
         list.scrollLeft = Math.max(0, targetLeft);
       }
     }
     function syncActiveYear() {
-      var threshold = window.innerWidth < 992 ? 160 : 140;
-      var current = headings[0].id;
-      for (var i = 0; i < headings.length; i += 1) {
-        if (headings[i].getBoundingClientRect().top <= threshold) {
-          current = headings[i].id;
+      var atBottom = window.innerHeight + (window.scrollY || document.documentElement.scrollTop || 0) >= document.documentElement.scrollHeight - 4;
+      if (atBottom) {
+        setActive(entries[entries.length - 1].id);
+        return;
+      }
+      var threshold = nav.classList.contains('ax-subnav') ? 148 : (window.innerWidth < 992 ? 160 : 140);
+      var current = entries[0].id;
+      for (var i = 0; i < entries.length; i += 1) {
+        if (entries[i].el.getBoundingClientRect().top <= threshold) {
+          current = entries[i].id;
         } else {
           break;
         }
@@ -366,27 +375,6 @@ AsterXuTheme.events = {
             showToast('章节链接已复制');
           });
         }
-      }
-    });
-  },
-
-  registerTagFilterEvent: function() {
-    var input = document.getElementById('ax-tag-filter');
-    if (!input) {
-      return;
-    }
-    var countEl = document.getElementById('ax-tag-filter-count');
-    var items = Array.prototype.slice.call(document.querySelectorAll('.ax-tagcloud__item[data-tag-name]'));
-    input.addEventListener('input', function() {
-      var q = input.value.trim().toLowerCase();
-      var shown = 0;
-      items.forEach(function(item) {
-        var matched = !q || (item.getAttribute('data-tag-name') || '').indexOf(q) !== -1;
-        item.hidden = !matched;
-        if (matched) shown += 1;
-      });
-      if (countEl) {
-        countEl.textContent = q ? ('匹配 ' + shown + ' / ' + items.length) : '';
       }
     });
   },

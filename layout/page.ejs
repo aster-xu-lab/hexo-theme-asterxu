@@ -21,10 +21,38 @@ page.banner_mask_alpha = page.banner_mask_alpha || theme.page.banner_mask_alpha
 
   <section class="ax-section">
     <div class="ax-container">
-      <article class="ax-doc__content ax-prose">
-        <%- page.content %>
-        <%- inject_point('pageComments') %>
-      </article>
+      <% var axToc = Array.isArray(page.ax_toc) ? page.ax_toc : [] %>
+      <% if (axToc.length > 1) { %>
+        <div class="ax-doc-layout">
+          <nav class="ax-archive-nav ax-doc-nav" aria-label="<%= page.ax_toc_title || '页内导航' %>">
+            <p class="ax-archive-nav__title"><%= page.ax_toc_title || '目录' %></p>
+            <ul class="ax-archive-nav__list">
+              <% axToc.forEach(function (item) { %>
+                <li>
+                  <a class="ax-archive-nav__link" href="#<%= item.id %>" data-nav-target="<%= item.id %>">
+                    <span class="ax-doc-nav__label"><%= item.label %></span>
+                    <% if (typeof item.count === 'number') { %>
+                      <span class="ax-archive-nav__count"><%= item.count %></span>
+                    <% } %>
+                  </a>
+                </li>
+              <% }) %>
+            </ul>
+            <% if (page.ax_toc_back && page.ax_toc_back.path && page.ax_toc_back.label) { %>
+              <p class="ax-doc-nav__back"><a href="<%= url_for(page.ax_toc_back.path) %>"><%= page.ax_toc_back.label %></a></p>
+            <% } %>
+          </nav>
+          <article class="ax-doc__content ax-prose">
+            <%- page.content %>
+            <%- inject_point('pageComments') %>
+          </article>
+        </div>
+      <% } else { %>
+        <article class="ax-doc__content ax-prose">
+          <%- page.content %>
+          <%- inject_point('pageComments') %>
+        </article>
+      <% } %>
     </div>
   </section>
 </div>
