@@ -9,33 +9,66 @@
 
   <section class="ax-section">
     <div class="ax-container">
-      <div class="ax-archive">
-        <% var years = [] %>
-        <% if (params.showYear !== false) { %>
-          <% page.posts.each(function (post) {
+      <%
+        var showYear = params.showYear !== false
+        var yearGroups = []
+        var yearCounts = {}
+        if (showYear) {
+          page.posts.each(function (post) {
             var y = date(post.date, "YYYY")
-            if (years.indexOf(y) === -1) years.push(y)
-          }) %>
-        <% } %>
-        <% if (years.length > 1) { %>
-          <nav class="ax-archive__years" aria-label="按年份跳转">
-            <% years.forEach(function (y) { %>
-              <a class="ax-archive__year-chip" href="#year-<%= y %>"><%= y %></a>
-            <% }) %>
+            if (!yearCounts[y]) {
+              yearCounts[y] = 0
+              yearGroups.push({ year: y, count: 0 })
+            }
+            yearCounts[y] += 1
+          })
+          yearGroups.forEach(function (g) { g.count = yearCounts[g.year] })
+        }
+        var hasYearNav = yearGroups.length > 1
+        var dateCursor
+      %>
+      <% if (hasYearNav) { %>
+        <div class="ax-archive-layout">
+          <nav class="ax-archive-nav" aria-label="按年份跳转">
+            <p class="ax-archive-nav__title">年份</p>
+            <ul class="ax-archive-nav__list">
+              <% yearGroups.forEach(function (g) { %>
+                <li>
+                  <a class="ax-archive-nav__link" href="#year-<%= g.year %>" data-year-target="year-<%= g.year %>">
+                    <span><%= g.year %></span>
+                    <span class="ax-archive-nav__count"><%= g.count %></span>
+                  </a>
+                </li>
+              <% }) %>
+            </ul>
           </nav>
-        <% } %>
-        <% var dateCursor %>
-        <% page.posts.each(function (post) { %>
-          <% if (params.showYear !== false && date(post.date, "YYYY") !== dateCursor) { %>
-            <% dateCursor = date(post.date, "YYYY") %>
-            <h2 class="ax-archive__year" id="year-<%= dateCursor %>"><%= dateCursor %></h2>
-          <% } %>
-          <a class="ax-archive__item" href="<%= url_for(post.path) %>">
-            <time datetime="<%= full_date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, "MM-DD") %></time>
-            <span class="ax-archive__title"><%= post.title %></span>
-          </a>
-        <% }) %>
-      </div>
+          <div class="ax-archive">
+            <% page.posts.each(function (post) { %>
+              <% if (date(post.date, "YYYY") !== dateCursor) { %>
+                <% dateCursor = date(post.date, "YYYY") %>
+                <h2 class="ax-archive__year" id="year-<%= dateCursor %>"><%= dateCursor %></h2>
+              <% } %>
+              <a class="ax-archive__item" href="<%= url_for(post.path) %>">
+                <time datetime="<%= full_date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, "MM-DD") %></time>
+                <span class="ax-archive__title"><%= post.title %></span>
+              </a>
+            <% }) %>
+          </div>
+        </div>
+      <% } else { %>
+        <div class="ax-archive<%= showYear ? '' : ' ax-archive--dated' %>">
+          <% page.posts.each(function (post) { %>
+            <% if (showYear && date(post.date, "YYYY") !== dateCursor) { %>
+              <% dateCursor = date(post.date, "YYYY") %>
+              <h2 class="ax-archive__year" id="year-<%= dateCursor %>"><%= dateCursor %></h2>
+            <% } %>
+            <a class="ax-archive__item" href="<%= url_for(post.path) %>">
+              <time datetime="<%= full_date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, showYear ? "MM-DD" : "YYYY-MM-DD") %></time>
+              <span class="ax-archive__title"><%= post.title %></span>
+            </a>
+          <% }) %>
+        </div>
+      <% } %>
 
       <%- partial('_partials/paginator') %>
     </div>

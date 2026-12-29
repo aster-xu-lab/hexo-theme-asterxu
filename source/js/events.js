@@ -238,6 +238,55 @@ AsterXuTheme.events = {
     }
   },
 
+  registerArchiveYearNavEvent: function() {
+    var nav = document.querySelector('.ax-archive-nav');
+    if (!nav) {
+      return;
+    }
+    var headings = Array.prototype.slice.call(document.querySelectorAll('.ax-archive__year[id]'));
+    var links = Array.prototype.slice.call(nav.querySelectorAll('.ax-archive-nav__link[data-year-target]'));
+    var list = nav.querySelector('.ax-archive-nav__list');
+    if (!headings.length || !links.length) {
+      return;
+    }
+    var activeId = '';
+    function setActive(id) {
+      if (!id || id === activeId) {
+        return;
+      }
+      activeId = id;
+      var activeLink = null;
+      links.forEach(function(link) {
+        var matched = link.getAttribute('data-year-target') === id;
+        link.classList.toggle('is-active', matched);
+        if (matched) {
+          link.setAttribute('aria-current', 'location');
+          activeLink = link;
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+      if (activeLink && list && window.innerWidth < 992) {
+        var targetLeft = activeLink.offsetLeft - (list.clientWidth - activeLink.offsetWidth) / 2;
+        list.scrollLeft = Math.max(0, targetLeft);
+      }
+    }
+    function syncActiveYear() {
+      var threshold = window.innerWidth < 992 ? 160 : 140;
+      var current = headings[0].id;
+      for (var i = 0; i < headings.length; i += 1) {
+        if (headings[i].getBoundingClientRect().top <= threshold) {
+          current = headings[i].id;
+        } else {
+          break;
+        }
+      }
+      setActive(current);
+    }
+    syncActiveYear();
+    AsterXuTheme.utils.listenScroll(syncActiveYear);
+  },
+
   registerRefreshCallback: function(callback) {
     if (!Array.isArray(AsterXuTheme.events._refreshCallbacks)) {
       AsterXuTheme.events._refreshCallbacks = [];

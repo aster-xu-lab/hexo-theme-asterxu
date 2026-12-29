@@ -109,6 +109,21 @@ var axNavIconMap = {
 </nav>
 
 <!-- Mobile grid menu overlay -->
+<%
+var mobileCellCount = 0;
+for (const each of theme.navbar.menu || []) {
+  if (each.submenu) {
+    for (const subEach of each.submenu || []) {
+      if (subEach.link) mobileCellCount += 1;
+    }
+  } else if (each.link) {
+    mobileCellCount += 1;
+  }
+}
+if (theme.navbar.github) mobileCellCount += 1;
+if (theme.dark_mode && theme.dark_mode.enable) mobileCellCount += 1;
+var mobileCellClass = (mobileCellCount > 0 && mobileCellCount % 3 !== 0 && mobileCellCount % 2 === 0) ? 'col-6' : 'col-4';
+%>
 <div id="mobile-grid-menu" class="d-lg-none" aria-hidden="true" inert>
   <div class="mobile-grid-menu-inner">
     <div class="container">
@@ -139,7 +154,7 @@ var axNavIconMap = {
               <% if (subGridText.indexOf('.title') !== -1) {
                 subGridText = subEach.key
               } %>
-              <div class="col-4 mobile-grid-cell">
+              <div class="<%= mobileCellClass %> mobile-grid-cell">
                 <a href="<%= url_for(subEach.link) %>" target="<%= subEach.target || '_self' %>">
                   <div class="mobile-grid-item">
                     <% var mobileIcon = axNavIconMap[subEach.icon] %>
@@ -150,7 +165,7 @@ var axNavIconMap = {
               </div>
             <% } %>
           <% } else { %>
-            <div class="col-4 mobile-grid-cell">
+            <div class="<%= mobileCellClass %> mobile-grid-cell">
               <a href="<%= url_for(each.link) %>" target="<%= each.target || '_self' %>">
                 <div class="mobile-grid-item">
                   <% var mobileIcon = axNavIconMap[each.icon] %>
@@ -162,7 +177,7 @@ var axNavIconMap = {
           <% } %>
         <% } %>
         <% if (theme.navbar.github) { %>
-          <div class="col-4 mobile-grid-cell mobile-grid-cell--tool">
+          <div class="<%= mobileCellClass %> mobile-grid-cell mobile-grid-cell--tool">
             <a href="<%= url_for(theme.navbar.github) %>" target="_blank" rel="noopener" aria-label="GitHub（在新窗口打开）">
               <div class="mobile-grid-item">
                 <svg class="ax-nav-ico" aria-hidden="true" focusable="false"><use href="#ax-nav-github"></use></svg>
@@ -172,7 +187,7 @@ var axNavIconMap = {
           </div>
         <% } %>
         <% if(theme.dark_mode && theme.dark_mode.enable) { %>
-          <div class="col-4 mobile-grid-cell mobile-grid-cell--tool" id="mobile-color-toggle-btn"
+          <div class="<%= mobileCellClass %> mobile-grid-cell mobile-grid-cell--tool" id="mobile-color-toggle-btn"
                data-label-light="<%= __('darkmode.light') %>"
                data-label-dark="<%= __('darkmode.dark') %>">
             <a href="javascript:;" aria-label="切换深色模式">

@@ -32,6 +32,7 @@ page.banner_mask_alpha = theme.category.banner_mask_alpha
 <%- partial('_partials/archive-list.ejs', { params: {
   key: page.layout,
   eyebrow: '分类',
+  showYear: false,
   heading: page.category,
   lead: '共 ' + catTotal + ' 篇文章。'
 } }) %>

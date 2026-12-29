@@ -1,11 +1,17 @@
+<%
+var showCategory = !(theme.post && theme.post.meta && theme.post.meta.category && theme.post.meta.category.enable === false)
+var hasCats = showCategory && page.categories && page.categories.length > 0
+var hasTags = page.tags && page.tags.length > 0
+%>
+<% if (hasCats || hasTags) { %>
 <div class="post-metas">
-  <% if (page.categories && page.categories.length > 0) { %>
+  <% if (hasCats) { %>
     <div class="post-meta post-meta--cat mr-3 d-flex align-items-center">
       <svg class="ax-ico" aria-hidden="true" focusable="false"><use href="#ax-ico-category"></use></svg>
       <%- partial('_partials/category-chains', { categories: page.categories }) %>
     </div>
   <% } %>
-  <% if (page.tags && page.tags.length > 0 ) { %>
+  <% if (hasTags) { %>
     <div class="post-meta post-meta--tags">
       <svg class="ax-ico" aria-hidden="true" focusable="false"><use href="#ax-ico-tag"></use></svg>
       <% page.tags.each(function(tag) { %>
@@ -14,3 +20,4 @@
     </div>
   <% } %>
 </div>
+<% } %>

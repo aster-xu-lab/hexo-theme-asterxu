@@ -32,12 +32,12 @@ page.banner_mask_alpha = page.banner_mask_alpha || theme.post.banner_mask_alpha
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <header class="ax-post-head">
-            <p class="ax-eyebrow"><%= page.categories && page.categories.length ? page.categories.map(function (c) { return c.name }).join(' / ') : '文章' %></p>
+            <% var series = typeof series_for_post === 'function' && series_for_post(page.path) %>
+            <p class="ax-eyebrow"><%= (series && series.groupName) || (page.categories && page.categories.length ? page.categories.map(function (c) { return c.name }).join(' / ') : '文章') %></p>
             <h1 class="ax-post-head__title"><%= page.title %></h1>
             <div class="ax-post-head__meta">
               <%- inject_point('postMetaTop') %>
             </div>
-            <% var series = typeof series_for_post === 'function' && series_for_post(page.path) %>
             <% if (series) { %>
               <p class="ax-post-series">所属系列：<a href="<%= url_for('/series/' + series.seriesId + '/') %>"><%= series.seriesTitle %></a></p>
             <% } %>

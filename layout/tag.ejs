@@ -20,6 +20,7 @@ page.banner_mask_alpha = theme.tag.banner_mask_alpha
 <%- partial('_partials/archive-list.ejs', { params: {
   key: page.layout,
   eyebrow: '标签',
+  showYear: false,
   heading: page.tag,
   lead: '共 ' + tagTotal + ' 篇文章。'
 } }) %>
