@@ -9,6 +9,7 @@
   var $input = jQuery(searchSelector);
   var $result = jQuery(resultSelector);
   var $status = jQuery('#local-search-status');
+  var $suggest = jQuery('#local-search-suggest');
 
   if ($input.length === 0) {
     // eslint-disable-next-line no-console
@@ -64,6 +65,9 @@
   // 0x01. perform local searching with the cached index
   function performSearch() {
     var content = $input.val();
+    if ($suggest.length) {
+      $suggest.toggle(content.trim().length <= 0);
+    }
     if (content.trim().length <= 0) {
       $result.html('');
       setStatus('');
@@ -186,6 +190,13 @@
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(performSearch, 200);
     });
+    if ($suggest.length) {
+      $suggest.on('click', '[data-search-keyword]', function() {
+        var kw = jQuery(this).attr('data-search-keyword') || '';
+        $input.val(kw).focus();
+        loadIndex(CONFIG.search_path || '/local-search.xml', performSearch);
+      });
+    }
     $input.on('keydown', function(event) {
       if (event.key !== 'ArrowDown') {
         return;
@@ -243,6 +254,9 @@
   modal.on('hidden.bs.modal', function() {
     clearTimeout(debounceTimer);
     $input.val('').removeClass('invalid').removeClass('valid');
+    if ($suggest.length) {
+      $suggest.show();
+    }
     $result.html('');
     setStatus('');
     if (focusReturn && focusReturn.isConnected && jQuery(focusReturn).is(':visible')) {

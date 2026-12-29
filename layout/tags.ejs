@@ -21,9 +21,13 @@ page.description = '站内全部文章的标签总览，共 ' + curTags.length +
 
   <section class="ax-section">
     <div class="ax-container">
+      <div class="ax-filter">
+        <input type="search" id="ax-tag-filter" class="ax-filter__input" placeholder="筛选标签…" aria-label="筛选标签">
+        <span class="ax-filter__count" id="ax-tag-filter-count" aria-live="polite"></span>
+      </div>
       <div class="ax-tagcloud">
         <% curTags.forEach(function (tag) { %>
-          <a class="ax-tagcloud__item" href="<%= url_for(tag.path) %>"><%= tag.name.trim() %><span><%= tag.length %></span></a>
+          <a class="ax-tagcloud__item<%= tag.length >= 5 ? ' ax-tagcloud__item--hot' : '' %>" href="<%= url_for(tag.path) %>" data-tag-name="<%= tag.name.trim().toLowerCase() %>"><%= tag.name.trim() %><span><%= tag.length %></span></a>
         <% }) %>
       </div>
     </div>

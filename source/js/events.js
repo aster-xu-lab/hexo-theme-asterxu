@@ -287,6 +287,110 @@ AsterXuTheme.events = {
     AsterXuTheme.utils.listenScroll(syncActiveYear);
   },
 
+  registerReadProgressEvent: function() {
+    var bar = document.querySelector('#ax-read-progress > span');
+    if (!bar) {
+      return;
+    }
+    function update() {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var progress = max > 0 ? Math.min(1, Math.max(0, (window.scrollY || doc.scrollTop || 0) / max)) : 0;
+      bar.style.transform = 'scaleX(' + progress.toFixed(4) + ')';
+    }
+    update();
+    AsterXuTheme.utils.listenScroll(update);
+    window.addEventListener('resize', update);
+  },
+
+  registerCopyTextEvent: function() {
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+      }
+      return new Promise(function(resolve, reject) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          resolve();
+        } catch (err) {
+          reject(err);
+        } finally {
+          document.body.removeChild(ta);
+        }
+      });
+    }
+    function showToast(message) {
+      var toast = document.querySelector('.ax-toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.className = 'ax-toast';
+        toast.setAttribute('role', 'status');
+        document.body.appendChild(toast);
+      }
+      toast.textContent = message;
+      toast.classList.add('is-visible');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(function() {
+        toast.classList.remove('is-visible');
+      }, 1800);
+    }
+    document.addEventListener('click', function(e) {
+      var btn = e.target.closest && e.target.closest('[data-copy-text]');
+      if (btn) {
+        var text = btn.getAttribute('data-copy-text') || '';
+        var orig = btn.getAttribute('data-orig-label') || btn.textContent;
+        btn.setAttribute('data-orig-label', orig);
+        copyText(text).then(function() {
+          btn.textContent = '已复制';
+          btn.classList.add('is-copied');
+          clearTimeout(btn._copyTimer);
+          btn._copyTimer = setTimeout(function() {
+            btn.textContent = orig;
+            btn.classList.remove('is-copied');
+          }, 1800);
+        });
+        return;
+      }
+      var anchor = e.target.closest && e.target.closest('.ax-page .markdown-body .anchorjs-link');
+      if (anchor) {
+        var href = anchor.getAttribute('href') || '';
+        if (href.startsWith('#')) {
+          var full = window.location.origin + window.location.pathname + href;
+          copyText(full).then(function() {
+            showToast('章节链接已复制');
+          });
+        }
+      }
+    });
+  },
+
+  registerTagFilterEvent: function() {
+    var input = document.getElementById('ax-tag-filter');
+    if (!input) {
+      return;
+    }
+    var countEl = document.getElementById('ax-tag-filter-count');
+    var items = Array.prototype.slice.call(document.querySelectorAll('.ax-tagcloud__item[data-tag-name]'));
+    input.addEventListener('input', function() {
+      var q = input.value.trim().toLowerCase();
+      var shown = 0;
+      items.forEach(function(item) {
+        var matched = !q || (item.getAttribute('data-tag-name') || '').indexOf(q) !== -1;
+        item.hidden = !matched;
+        if (matched) shown += 1;
+      });
+      if (countEl) {
+        countEl.textContent = q ? ('匹配 ' + shown + ' / ' + items.length) : '';
+      }
+    });
+  },
+
   registerRefreshCallback: function(callback) {
     if (!Array.isArray(AsterXuTheme.events._refreshCallbacks)) {
       AsterXuTheme.events._refreshCallbacks = [];

@@ -136,9 +136,14 @@ AsterXuTheme.plugins = {
 
       var bgClass = getBgClass($pre[0]);
       if (enableCopy) {
-        var $button = jQuery('<button type="button" class="code-widget ' + bgClass + ' copy-btn" data-clipboard-snippet><svg class="ax-inline-ico" aria-hidden="true" focusable="false"><use href="#ax-icon-copy"></use></svg></button>');
-        $button.attr('aria-label', lang ? '复制代码 ' + lang : '复制代码');
-        $button.append(document.createTextNode(lang));
+        var langText = (lang && lang !== 'PLAINTEXT' && lang !== 'TEXT') ? lang : '';
+        var $button = jQuery('<button type="button" class="code-widget ' + bgClass + ' copy-btn" data-clipboard-snippet></button>');
+        if (langText) {
+          $button.append(jQuery('<span class="copy-btn__lang"></span>').text(langText));
+        }
+        $button.append('<svg class="ax-inline-ico" aria-hidden="true" focusable="false"><use href="#ax-icon-copy"></use></svg>');
+        $button.append(jQuery('<span class="copy-btn__label"></span>').text('复制'));
+        $button.attr('aria-label', langText ? '复制代码 ' + langText : '复制代码');
         $pre.append($button);
       } else {
         $pre.append('<div class="code-widget ' + bgClass + '">' + lang + '</div>');
@@ -162,11 +167,17 @@ AsterXuTheme.plugins = {
       var iconTimers = new WeakMap();
       AsterXuTheme.plugins._clipboard.on('success', function(e) {
         e.clearSelection();
-        var icon = e.trigger.querySelector('use');
-        icon.setAttribute('href', '#ax-icon-success');
-        clearTimeout(iconTimers.get(icon));
-        iconTimers.set(icon, setTimeout(function() {
-          icon.setAttribute('href', '#ax-icon-copy');
+        var btn = e.trigger;
+        var icon = btn.querySelector('use');
+        var label = btn.querySelector('.copy-btn__label');
+        if (icon) icon.setAttribute('href', '#ax-icon-success');
+        if (label) label.textContent = '已复制';
+        btn.classList.add('is-copied');
+        clearTimeout(iconTimers.get(btn));
+        iconTimers.set(btn, setTimeout(function() {
+          if (icon) icon.setAttribute('href', '#ax-icon-copy');
+          if (label) label.textContent = '复制';
+          btn.classList.remove('is-copied');
         }, 2000));
         if (copyStatus) {
           copyStatus.textContent = '代码已复制';

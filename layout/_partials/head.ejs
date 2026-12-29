@@ -106,6 +106,10 @@ if (is_home() && (!page.current || page.current === 1)) {
   <% if (theme.canonical.enable) { %>
     <link rel="canonical" href="<%= canonicalUrl %>"/>
   <% } %>
+  <% if (config.feed && config.feed.path) { %>
+    <% var feedHref = url_for('/' + String(config.feed.path).replace(/^\/+/, '')) %>
+    <link rel="alternate" type="<%= config.feed.type === 'rss2' ? 'application/rss+xml' : 'application/atom+xml' %>" title="<%= config.title %>" href="<%= feedHref %>">
+  <% } %>
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
   <meta http-equiv="x-ua-compatible" content="ie=edge">

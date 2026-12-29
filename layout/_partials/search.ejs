@@ -9,14 +9,26 @@
         </button>
       </div>
       <div class="modal-body mx-3">
-        <div class="md-form mb-5">
+        <div class="md-form">
           <input type="text" id="local-search-input" class="form-control validate" autocomplete="off"
                  aria-controls="local-search-result" aria-describedby="local-search-hint">
           <label data-error="x" data-success="v" for="local-search-input"><%= __('search.keyword') %></label>
         </div>
-        <p class="sr-only" id="local-search-hint">输入关键词后，按上下方向键选择结果，回车打开。</p>
+        <% if (theme.search && Array.isArray(theme.search.hot_keywords) && theme.search.hot_keywords.length) { %>
+          <div class="ax-search-suggest" id="local-search-suggest">
+            <span class="ax-search-suggest__label">热词</span>
+            <% theme.search.hot_keywords.forEach(function (kw) { %>
+              <button type="button" class="ax-search-suggest__chip" data-search-keyword="<%= kw %>"><%= kw %></button>
+            <% }) %>
+          </div>
+        <% } %>
         <p class="sr-only" id="local-search-status" role="status" aria-live="polite"></p>
         <div class="list-group" id="local-search-result" role="region" aria-label="搜索结果"></div>
+        <p class="ax-search-hints" id="local-search-hint">
+          <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+          <span><kbd>Enter</kbd> 打开</span>
+          <span><kbd>Esc</kbd> 关闭</span>
+        </p>
       </div>
     </div>
   </div>

@@ -9,6 +9,9 @@ AsterXuTheme.boot.registerEvents = function() {
   AsterXuTheme.events.registerScrollDownArrowEvent();
   AsterXuTheme.events.registerScrollTopArrowEvent();
   AsterXuTheme.events.registerArchiveYearNavEvent();
+  AsterXuTheme.events.registerReadProgressEvent();
+  AsterXuTheme.events.registerCopyTextEvent();
+  AsterXuTheme.events.registerTagFilterEvent();
   AsterXuTheme.events.registerImageLoadedEvent();
 };
 

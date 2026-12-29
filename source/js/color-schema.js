@@ -104,6 +104,9 @@
     // 设置代码高亮
     setHighlightCSS(current);
 
+    // 切换成对的深/浅色架构图
+    syncThemeImages(current);
+
     // 设置其他应用
     setApplications(current);
   }
@@ -150,11 +153,29 @@
         }
       }
 
-      if (document.documentElement.getAttribute('data-user-color-scheme')) {
-        var color = getComputedStyle(document.documentElement).getPropertyValue('--navbar-bg-color').trim();
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', color);
+      var color = getComputedStyle(document.documentElement).getPropertyValue('--ax-bg').trim()
+        || getComputedStyle(document.documentElement).getPropertyValue('--navbar-bg-color').trim();
+      if (color) {
+        document.querySelectorAll('meta[name="theme-color"]').forEach(function(meta) {
+          meta.setAttribute('content', color);
+        });
       }
     }
+  }
+
+  function syncThemeImages(schema) {
+    document.querySelectorAll('img[data-dark-src][data-light-src]').forEach(function(img) {
+      var nextSrc = schema === 'dark'
+        ? img.getAttribute('data-dark-src')
+        : img.getAttribute('data-light-src');
+      if (nextSrc && img.getAttribute('src') !== nextSrc) {
+        img.setAttribute('src', nextSrc);
+      }
+      var parent = img.parentElement;
+      if (parent && parent.tagName === 'A' && parent.classList.contains('fancybox') && nextSrc) {
+        parent.setAttribute('href', nextSrc.replace(/#.*$/, ''));
+      }
+    });
   }
 
   function setHighlightCSS(schema) {
@@ -246,6 +267,10 @@
         applyCustomColorSchemaSettings(toggleCustomColorSchema());
       });
     }
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    syncThemeImages(getLS(colorSchemaStorageKey) || getDefaultColorSchema());
   });
 
   AsterXuTheme.utils.waitElementLoaded(iframeSelector, function() {
