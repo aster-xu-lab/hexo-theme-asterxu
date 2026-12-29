@@ -144,6 +144,12 @@ body:has(.ax-page) #navbar .ax-actions
   gap 4px
   margin-left 6px
 
+@media (max-width: 991.98px)
+  body:has(.ax-page) #navbar .ax-nav-mobile-right
+    display inline-flex
+    align-items center
+    gap 6px
+
 body:has(.ax-page) #navbar .ax-iconbtn
   display inline-flex
   align-items center
@@ -193,7 +199,46 @@ body:has(.ax-page) #mobile-grid-menu .ax-theme__moon
   display inline-block
 
 body:has(.ax-page) #scroll-top-button
-  display none
+  position fixed
+  right 24px
+  bottom 24px
+  z-index 99
+  display inline-flex
+  align-items center
+  justify-content center
+  width 40px
+  height 40px
+  min-width 0
+  min-height 0
+  border 1px solid var(--ax-line)
+  border-radius var(--ax-radius-chip)
+  background var(--ax-bg)
+  color var(--ax-muted)
+  box-shadow none
+  opacity 0
+  pointer-events none
+  transform translateY(8px)
+  transition opacity .2s ease, transform .2s ease, color .18s ease, border-color .18s ease, background-color .18s ease
+
+  &.is-visible
+    opacity 1
+    pointer-events auto
+    transform translateY(0)
+
+  .ax-scroll-top-ico
+    width 18px
+    height 18px
+    color currentColor
+    animation none
+
+  &:hover
+    border-color var(--ax-accent)
+    background var(--ax-tint)
+    color var(--ax-accent)
+
+  &:hover .ax-scroll-top-ico,
+  &:active .ax-scroll-top-ico
+    animation none
 
 body:has(.ax-page) #mobile-grid-menu
   background-color var(--ax-bg)
@@ -340,6 +385,7 @@ body:has(.ax-page) .footer-inner
 
 .ax-link--accent
   color var(--ax-accent)
+  font-weight 500
 
   &:hover
     color var(--ax-accent-hover)
@@ -541,6 +587,73 @@ body:has(.ax-page) .footer-inner
   --chip-bg var(--ax-c6-bg)
 
 // ---------------------------------------------------------------------------
+// 开源与代表项目
+// ---------------------------------------------------------------------------
+
+.ax-projects
+  display grid
+  grid-template-columns repeat(3, minmax(0, 1fr))
+  gap 20px
+
+.ax-project
+  display flex
+  flex-direction column
+  min-width 0
+  padding 20px 22px
+  border 1px solid var(--ax-line)
+  border-radius var(--ax-radius-card)
+  background var(--ax-surface)
+  color inherit
+  text-decoration none
+  transition border-color .18s ease, background-color .18s ease
+
+  &:hover
+    border-color var(--ax-accent)
+
+  &:hover .ax-project__name,
+  &:hover .ax-project__cta
+    color var(--ax-accent)
+
+.ax-project__top
+  display flex
+  align-items baseline
+  justify-content space-between
+  gap 12px
+  margin-bottom 10px
+
+.ax-project__name
+  margin 0
+  color var(--ax-ink)
+  font-size 1.0625rem
+  font-weight 600
+  line-height 1.4
+  transition color .18s ease
+
+.ax-project__tag
+  flex 0 0 auto
+  padding 2px 10px
+  border 1px solid var(--ax-line)
+  border-radius var(--ax-radius-chip)
+  background var(--ax-bg)
+  color var(--ax-muted)
+  font-size .75rem
+  line-height 1.5
+  white-space nowrap
+
+.ax-project__summary
+  margin 0 0 16px
+  color var(--ax-muted)
+  font-size .875rem
+  line-height 1.65
+
+.ax-project__cta
+  margin-top auto
+  color var(--ax-ink)
+  font-size .8125rem
+  font-weight 500
+  transition color .18s ease
+
+// ---------------------------------------------------------------------------
 // 最近更新
 // ---------------------------------------------------------------------------
 
@@ -549,27 +662,54 @@ body:has(.ax-page) .footer-inner
   margin 0
   padding 0
 
-  li
-    display flex
-    justify-content space-between
-    align-items baseline
-    gap 24px
-    padding 14px 0
-    border-top 1px solid var(--ax-line-soft)
+.ax-updates__item
+  border-top 1px solid var(--ax-line-soft)
 
-  a
-    color var(--ax-body)
-    text-decoration none
-    transition color .18s ease
+.ax-updates__link
+  display grid
+  grid-template-columns 96px minmax(0, 1fr) auto
+  gap 20px
+  align-items baseline
+  padding 14px 16px
+  margin 0 -16px
+  border-radius var(--ax-radius-card)
+  color inherit
+  text-decoration none
+  transition background-color .18s ease
 
-    &:hover
-      color var(--ax-accent)
+  &:hover
+    background var(--ax-surface)
 
-  time
-    flex 0 0 auto
-    color var(--ax-quiet)
-    font-family var(--ax-font-mono)
-    font-size .75rem
+  &:hover .ax-updates__title
+    color var(--ax-accent)
+
+  &:hover .ax-updates__tag
+    border-color var(--chip-color, var(--ax-accent))
+
+.ax-updates__date
+  color var(--ax-quiet)
+  font-family var(--ax-font-mono)
+  font-size .75rem
+  white-space nowrap
+
+.ax-updates__title
+  color var(--ax-ink)
+  font-size 1rem
+  font-weight 500
+  line-height 1.45
+  transition color .18s ease
+
+.ax-updates__tag
+  justify-self end
+  padding 2px 10px
+  border 1px solid var(--chip-color, var(--ax-line))
+  border-radius var(--ax-radius-chip)
+  background var(--chip-bg, var(--ax-tint))
+  color var(--chip-color, var(--ax-accent))
+  font-size .75rem
+  line-height 1.5
+  white-space nowrap
+  transition border-color .18s ease
 
 .ax-more
   margin 24px 0 0
@@ -581,6 +721,16 @@ body:has(.ax-page) .footer-inner
 
     &:hover
       color var(--ax-accent-hover)
+
+  &__sep
+    margin 0 8px
+    color var(--ax-line)
+
+  &__sub
+    color var(--ax-muted) !important
+
+    &:hover
+      color var(--ax-accent) !important
 
 // ---------------------------------------------------------------------------
 // 关于
@@ -782,14 +932,40 @@ body:has(.ax-page) .footer-inner
 .ax-archive
   max-width 880px
 
+  &__years
+    display flex
+    flex-wrap wrap
+    gap 8px
+    margin 0 0 32px
+
+  &__year-chip
+    display inline-flex
+    align-items center
+    padding 4px 12px
+    border 1px solid var(--ax-line)
+    border-radius var(--ax-radius-chip)
+    background var(--ax-bg)
+    color var(--ax-muted)
+    font-family var(--ax-font-mono)
+    font-size var(--ax-fs-small)
+    line-height 1.5
+    text-decoration none
+    transition border-color .18s ease, color .18s ease, background-color .18s ease
+
+    &:hover
+      border-color var(--ax-accent)
+      background var(--ax-tint)
+      color var(--ax-accent)
+
   &__year
     margin 40px 0 2px
+    scroll-margin-top 88px
     color var(--ax-ink)
     font-size 1.375rem
     font-weight 600
     letter-spacing -.01em
 
-  &__year:first-child
+  &__year:first-of-type
     margin-top 0
 
   &__item
@@ -1036,6 +1212,9 @@ body:has(.ax-404)
 // 文章页
 // ---------------------------------------------------------------------------
 
+.ax-post
+  padding-top 68px
+
 .ax-post-row
   display grid
   grid-template-columns minmax(0, 1fr) 232px
@@ -1066,13 +1245,14 @@ body:has(.ax-404)
   padding 0
 
 .ax-post #board
-  margin 0
+  margin 0 !important
   padding 0
   background transparent
   border-radius 0
   box-shadow none
 
 .ax-post-head
+  max-width 720px
   padding-bottom 32px
   margin-bottom 40px
   border-bottom 1px solid var(--ax-line)
@@ -1182,11 +1362,48 @@ body:has(.ax-404)
     width 4px
 
 .ax-post .ax-mobile-toc
-  margin 16px 0 24px
+  max-width 720px
+  margin 0 0 32px
+  border 1px solid var(--ax-line)
+  border-radius var(--ax-radius-card)
+  background var(--ax-surface)
   color var(--ax-ink)
 
   > summary
+    display flex
+    align-items center
+    justify-content space-between
+    padding 12px 16px
+    color var(--ax-ink)
+    font-size .875rem
+    font-weight 600
+    line-height 1.5
+    list-style none
     cursor pointer
+
+    &::-webkit-details-marker
+      display none
+
+    &::after
+      content ''
+      width 7px
+      height 7px
+      border-right 1.6px solid var(--ax-muted)
+      border-bottom 1.6px solid var(--ax-muted)
+      transform rotate(45deg) translateY(-2px)
+      transition transform .18s ease
+
+  &[open] > summary
+    border-bottom 1px solid var(--ax-line-soft)
+
+    &::after
+      transform rotate(-135deg) translateY(-2px)
+
+  #toc
+    margin 0
+    max-height 50vh
+    padding 12px 16px 14px
+    border-left 0
 
   #toc .toc-header
     display none
@@ -1314,6 +1531,21 @@ body:has(.ax-404)
     padding 0
     flex none
 
+  .ax-prevnext-body
+    display flex
+    flex-direction column
+    gap 2px
+    min-width 0
+
+  .ax-prevnext-kicker
+    color var(--ax-quiet)
+    font-size var(--ax-fs-mono-sm)
+    line-height 1.4
+
+  .post-next .ax-prevnext-body
+    text-align right
+    align-items flex-end
+
   a
     display flex
     align-items center
@@ -1337,10 +1569,14 @@ body:has(.ax-404)
   body:has(.ax-page) #navbar .ax-actions
     display none
 
+  .ax-projects
+    grid-template-columns 1fr
+    gap 16px
+
   .ax-post-row
     grid-template-columns minmax(0, 1fr)
     gap 0
-    padding 80px 24px 64px
+    padding 48px 24px 64px
 
   .ax-post-main
     min-width 0
@@ -1348,6 +1584,10 @@ body:has(.ax-404)
 @media (max-width: 767px)
   #board:has(.ax-page)
     margin-top 68px !important
+
+  body:has(.ax-page) #scroll-top-button
+    right 16px
+    bottom 20px
 
   .ax-container
     padding 0 20px
@@ -1357,7 +1597,7 @@ body:has(.ax-404)
     padding-right 20px
 
   .ax-post-row
-    padding 80px 20px 64px
+    padding 40px 20px 64px
 
   // 允许标题前的竖条悬挂在正文左边缘外
   .ax-post .post-content
@@ -1395,9 +1635,15 @@ body:has(.ax-404)
   .ax-topic__list
     grid-template-columns 1fr
 
-  .ax-updates li
-    flex-direction column
-    gap 4px
+  .ax-updates__link
+    grid-template-columns minmax(0, 1fr)
+    gap 6px
+    padding 14px 12px
+    margin 0 -12px
+
+  .ax-updates__tag
+    justify-self start
+    margin-top 2px
 
   .ax-title
     gap 12px

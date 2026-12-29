@@ -6,10 +6,14 @@ var about = homeData.about
 var seriesPath = homeData.series_path && homeData.series_path.replace(/\/?$/, '/')
 page.title = hero.title || ''
 page.subtitle = ''
+var heroLinks = Array.isArray(hero.links) ? hero.links : []
+var projects = Array.isArray(homeData.projects) ? homeData.projects : []
 var featured = homeData.featured || []
 var seriesData = site.data.series || {}
 var seriesList = seriesData.series || []
 var homeGroups = (seriesData.groups || []).filter(function (group) { return group.home !== false })
+var homeGroupIds = new Set(homeGroups.map(function (group) { return group.id }))
+var otherSeries = seriesList.filter(function (s) { return !homeGroupIds.has(s.group) })
 
 var axPalette = ['ax-c1', 'ax-c2', 'ax-c3', 'ax-c4', 'ax-c5', 'ax-c6']
 var seriesColor = {}
@@ -22,7 +26,8 @@ seriesList.forEach(function (s, i) {
 
 var normPath = function (p) { return decodeURI(p).replace(/index\.html$/, '') }
 var postPath = function (post) { return normPath(url_for(post.path)) }
-var recent = site.posts.sort('-date').limit(5)
+var recentLimit = Number(homeData.recent_limit) > 0 ? Number(homeData.recent_limit) : 6
+var recent = site.posts.sort('-date').limit(recentLimit)
 %>
 
 <svg class="ax-sprite" width="0" height="0" aria-hidden="true" focusable="false">
@@ -48,6 +53,14 @@ var recent = site.posts.sort('-date').limit(5)
       <% var lead = hero.lead || config.description || config.subtitle %>
       <% if (lead) { %>
         <p class="ax-lead"><%= lead %></p>
+      <% } %>
+      <% if (heroLinks.length) { %>
+        <nav class="ax-links" aria-label="快捷入口">
+          <% heroLinks.forEach(function (item) { %>
+            <% var isExt = Boolean(item.external || /^https?:\/\//.test(String(item.path || ''))) %>
+            <a class="ax-link<%= item.accent ? ' ax-link--accent' : '' %>" href="<%= isExt ? item.path : url_for(item.path) %>"<%- isExt ? ' target="_blank" rel="noopener"' : '' %>><%= item.label %></a>
+          <% }) %>
+        </nav>
       <% } %>
     </div>
   </section>
@@ -77,6 +90,54 @@ var recent = site.posts.sort('-date').limit(5)
   </section>
   <% } %>
 
+  <% if (recent.length) { %>
+  <section class="ax-section" id="updates" aria-labelledby="ax-updates-title">
+    <div class="ax-container">
+      <div class="ax-section-head">
+        <h2 id="ax-updates-title">最近更新</h2>
+      </div>
+      <ul class="ax-updates">
+        <% recent.forEach(function (post) { %>
+          <% var postSeries = typeof series_for_post === 'function' ? series_for_post(post.path) : null %>
+          <li class="ax-updates__item">
+            <a class="ax-updates__link" href="<%= url_for(post.path) %>">
+              <time class="ax-updates__date" datetime="<%= full_date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, 'YYYY-MM-DD') %></time>
+              <span class="ax-updates__title"><%= post.title %></span>
+              <% if (postSeries) { %>
+                <span class="ax-updates__tag <%= seriesColor[postSeries.seriesId] || '' %>"><%= postSeries.seriesTitle %></span>
+              <% } %>
+            </a>
+          </li>
+        <% }) %>
+      </ul>
+      <p class="ax-more"><a href="<%= url_for('/archives/') %>">全部文章 →</a></p>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (projects.length) { %>
+  <section class="ax-section" id="projects" aria-labelledby="ax-projects-title">
+    <div class="ax-container">
+      <div class="ax-section-head">
+        <h2 id="ax-projects-title">开源与代表项目</h2>
+      </div>
+      <div class="ax-projects">
+        <% projects.forEach(function (item) { %>
+          <% var isExt = Boolean(item.external || /^https?:\/\//.test(String(item.path || ''))) %>
+          <a class="ax-project" href="<%= isExt ? item.path : url_for(item.path) %>"<%- isExt ? ' target="_blank" rel="noopener"' : '' %>>
+            <div class="ax-project__top">
+              <h3 class="ax-project__name"><%= item.name %></h3>
+              <% if (item.tag) { %><span class="ax-project__tag"><%= item.tag %></span><% } %>
+            </div>
+            <% if (item.summary) { %><p class="ax-project__summary"><%= item.summary %></p><% } %>
+            <span class="ax-project__cta"><%= item.cta || '查看详情 →' %></span>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
   <% if (seriesPath && homeGroups.length && seriesList.length) { %>
   <section class="ax-section" id="topics" aria-labelledby="ax-topics-title">
     <div class="ax-container">
@@ -99,26 +160,13 @@ var recent = site.posts.sort('-date').limit(5)
           </div>
         <% }) %>
       </div>
-      <p class="ax-more"><a href="<%= url_for(seriesPath) %>">查看全部 <%= seriesList.length %> 个系列 →</a></p>
-    </div>
-  </section>
-  <% } %>
-
-  <% if (recent.length) { %>
-  <section class="ax-section" id="updates" aria-labelledby="ax-updates-title">
-    <div class="ax-container">
-      <div class="ax-section-head">
-        <h2 id="ax-updates-title">最近更新</h2>
-      </div>
-      <ul class="ax-updates">
-        <% recent.forEach(function (post) { %>
-          <li>
-            <a href="<%= url_for(post.path) %>"><%= post.title %></a>
-            <time datetime="<%= full_date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, 'YYYY-MM-DD') %></time>
-          </li>
+      <p class="ax-more">
+        <a href="<%= url_for(seriesPath) %>">查看全部 <%= seriesList.length %> 个系列 →</a>
+        <% otherSeries.forEach(function (s) { %>
+          <span class="ax-more__sep" aria-hidden="true">·</span>
+          <a class="ax-more__sub" href="<%= url_for(seriesPath + s.id + '/') %>"><%= s.title %></a>
         <% }) %>
-      </ul>
-      <p class="ax-more"><a href="<%= url_for('/archives/') %>">全部文章 →</a></p>
+      </p>
     </div>
   </section>
   <% } %>

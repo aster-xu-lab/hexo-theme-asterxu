@@ -16,11 +16,18 @@ var axNavIconMap = {
       <strong><%= theme.navbar.blog_title || config.title %></strong>
     </a>
 
-    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
-            data-target="#navbarSupportedContent"
-            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <div class="animated-icon"><span></span><span></span><span></span></div>
-    </button>
+    <div class="ax-nav-mobile-right d-lg-none">
+      <% if(theme.search.enable) { %>
+        <button class="ax-iconbtn" type="button" id="mobile-search-btn" data-toggle="modal" data-target="#modalSearch" aria-label="搜索">
+          <svg class="ax-nav-ico" aria-hidden="true" focusable="false"><use href="#ax-nav-search"></use></svg>
+        </button>
+      <% } %>
+      <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+              data-target="#navbarSupportedContent"
+              aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+        <div class="animated-icon"><span></span><span></span><span></span></div>
+      </button>
+    </div>
 
     <!-- Collapsible content (desktop) -->
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
@@ -160,16 +167,6 @@ var axNavIconMap = {
               <div class="mobile-grid-item">
                 <svg class="ax-nav-ico" aria-hidden="true" focusable="false"><use href="#ax-nav-github"></use></svg>
                 <span>GitHub</span>
-              </div>
-            </a>
-          </div>
-        <% } %>
-        <% if(theme.search.enable) { %>
-          <div class="col-4 mobile-grid-cell mobile-grid-cell--tool" id="mobile-search-btn">
-            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="搜索">
-              <div class="mobile-grid-item">
-                <svg class="ax-nav-ico" aria-hidden="true" focusable="false"><use href="#ax-nav-search"></use></svg>
-                <span><%= __('search.title') !== 'search.title' ? __('search.title') : '搜索' %></span>
               </div>
             </a>
           </div>

@@ -87,23 +87,30 @@ page.banner_mask_alpha = page.banner_mask_alpha || theme.post.banner_mask_alpha
               <%- inject_point('postCopyright') %>
 
               <% if (theme.post.prev_next.enable && !page.hide) { %>
+                <% const useSeriesNav = Boolean(series && (series.prev || series.next)) %>
                 <div class="post-prevnext">
                   <article class="post-prev col-6">
-                    <% const prev = prev_post(page) %>
+                    <% const prev = useSeriesNav ? series.prev : prev_post(page) %>
                     <% if (prev) { %>
                       <a href="<%= url_for(prev.path) %>" title="<%= prev.title %>">
                         <svg class="ax-inline-ico ax-prevnext-ico" aria-hidden="true" focusable="false"><use href="#ax-icon-arrow-left"></use></svg>
-                        <span class="hidden-mobile"><%= prev.title %></span>
-                        <span class="visible-mobile"><%- __('post.prev_post') %></span>
+                        <span class="ax-prevnext-body">
+                          <% if (useSeriesNav) { %><span class="ax-prevnext-kicker">系列上一篇</span><% } %>
+                          <span class="hidden-mobile"><%= prev.title %></span>
+                          <span class="visible-mobile"><%- __('post.prev_post') %></span>
+                        </span>
                       </a>
                     <% } %>
                   </article>
                   <article class="post-next col-6">
-                    <% const next = next_post(page) %>
+                    <% const next = useSeriesNav ? series.next : next_post(page) %>
                     <% if (next) { %>
                       <a href="<%= url_for(next.path) %>" title="<%= next.title %>">
-                        <span class="hidden-mobile"><%= next.title %></span>
-                        <span class="visible-mobile"><%- __('post.next_post') %></span>
+                        <span class="ax-prevnext-body">
+                          <% if (useSeriesNav) { %><span class="ax-prevnext-kicker">系列下一篇</span><% } %>
+                          <span class="hidden-mobile"><%= next.title %></span>
+                          <span class="visible-mobile"><%- __('post.next_post') %></span>
+                        </span>
                         <svg class="ax-inline-ico ax-prevnext-ico" aria-hidden="true" focusable="false"><use href="#ax-icon-arrow-right"></use></svg>
                       </a>
                     <% } %>

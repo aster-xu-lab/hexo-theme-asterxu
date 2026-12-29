@@ -7,6 +7,16 @@ page.banner_img = theme.category.banner_img
 page.banner_img_height = theme.category.banner_img_height
 page.banner_mask_alpha = theme.category.banner_mask_alpha
 var curCats = site.categories.filter(cat => cat.length).data.sort(function (a, b) { return b.length - a.length })
+var catById = new Map(site.categories.data.map(function (c) { return [String(c._id), c] }))
+var categoryLabel = function (cat) {
+  var names = []
+  var node = cat
+  while (node) {
+    names.unshift(node.name.trim())
+    node = node.parent ? catById.get(String(node.parent)) : null
+  }
+  return names.join(' / ')
+}
 page.description = '站内全部文章的分类总览，共 ' + curCats.length + ' 个分类。'
 %>
 
@@ -24,7 +34,7 @@ page.description = '站内全部文章的分类总览，共 ' + curCats.length +
       <div class="ax-cats">
         <% curCats.forEach(function (cat) { %>
           <a class="ax-cats__item" href="<%= url_for(cat.path) %>">
-            <span class="ax-cats__name"><%= cat.name.trim() %></span>
+            <span class="ax-cats__name"><%= categoryLabel(cat) %></span>
             <span class="ax-cats__count"><%= cat.posts.length %></span>
           </a>
         <% }) %>

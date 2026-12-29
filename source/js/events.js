@@ -158,6 +158,22 @@ AsterXuTheme.events = {
     if (topArrow.length === 0) {
       return;
     }
+    if (document.querySelector('.ax-page')) {
+      var updateVisibility = function() {
+        var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        topArrow.toggleClass('is-visible', scrollTop >= 400);
+      };
+      updateVisibility();
+      AsterXuTheme.utils.listenScroll(updateVisibility);
+      topArrow.on('click', function(e) {
+        e.preventDefault();
+        window.scrollTo({
+          top: 0,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+        });
+      });
+      return;
+    }
     var board = jQuery('#board');
     if (board.length === 0) {
       return;

@@ -10,11 +10,25 @@
   <section class="ax-section">
     <div class="ax-container">
       <div class="ax-archive">
+        <% var years = [] %>
+        <% if (params.showYear !== false) { %>
+          <% page.posts.each(function (post) {
+            var y = date(post.date, "YYYY")
+            if (years.indexOf(y) === -1) years.push(y)
+          }) %>
+        <% } %>
+        <% if (years.length > 1) { %>
+          <nav class="ax-archive__years" aria-label="按年份跳转">
+            <% years.forEach(function (y) { %>
+              <a class="ax-archive__year-chip" href="#year-<%= y %>"><%= y %></a>
+            <% }) %>
+          </nav>
+        <% } %>
         <% var dateCursor %>
         <% page.posts.each(function (post) { %>
           <% if (params.showYear !== false && date(post.date, "YYYY") !== dateCursor) { %>
             <% dateCursor = date(post.date, "YYYY") %>
-            <h2 class="ax-archive__year"><%= dateCursor %></h2>
+            <h2 class="ax-archive__year" id="year-<%= dateCursor %>"><%= dateCursor %></h2>
           <% } %>
           <a class="ax-archive__item" href="<%= url_for(post.path) %>">
             <time datetime="<%= full_date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, "MM-DD") %></time>
