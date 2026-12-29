@@ -65,27 +65,32 @@ var recent = site.posts.sort('-date').limit(recentLimit)
     </div>
   </section>
 
-  <% if (featured.length) { %>
-  <section class="ax-section" id="works" aria-labelledby="ax-works-title">
+  <% if (projects.length) { %>
+  <section class="ax-section" id="projects" aria-labelledby="ax-projects-title">
     <div class="ax-container">
       <div class="ax-section-head">
-        <h2 id="ax-works-title">精选作品</h2>
+        <h2 id="ax-projects-title">开源与代表项目</h2>
       </div>
-      <ol class="ax-works">
-        <% featured.forEach(function (item, index) { %>
-          <% var match = site.posts.filter(function (post) { return postPath(post) === normPath(item.path) }).first() %>
-          <li class="ax-works__item">
-            <a class="ax-works__link" href="<%= url_for(item.path) %>">
-              <span class="ax-works__index"><%= String(index + 1).padStart(2, '0') %></span>
-              <span class="ax-works__body">
-                <span class="ax-works__title"><%= match ? match.title : item.pitch %></span>
-                <span class="ax-works__note"><%= item.pitch %></span>
-              </span>
-              <span class="ax-works__tag <%= colorByTitle[item.series] || '' %>"><%= item.series %></span>
-            </a>
-          </li>
+      <div class="ax-projects">
+        <% projects.forEach(function (item) { %>
+          <% var isExt = Boolean(item.external || /^https?:\/\//.test(String(item.path || ''))) %>
+          <article class="ax-project">
+            <div class="ax-project__top">
+              <h3 class="ax-project__name"><a href="<%= isExt ? item.path : url_for(item.path) %>"<%- isExt ? ' target="_blank" rel="noopener"' : '' %>><%= item.name %></a></h3>
+              <% if (item.tag) { %><span class="ax-project__tag"><%= item.tag %></span><% } %>
+            </div>
+            <% if (item.summary) { %><p class="ax-project__summary"><%= item.summary %></p><% } %>
+            <% if (Array.isArray(item.reads) && item.reads.length) { %>
+              <ul class="ax-project__reads">
+                <% item.reads.forEach(function (read) { %>
+                  <li><a href="<%= url_for(read.path) %>"><%= read.title %></a></li>
+                <% }) %>
+              </ul>
+            <% } %>
+            <a class="ax-project__cta" href="<%= isExt ? item.path : url_for(item.path) %>"<%- isExt ? ' target="_blank" rel="noopener"' : '' %>><%= item.cta || '查看详情 →' %></a>
+          </article>
         <% }) %>
-      </ol>
+      </div>
     </div>
   </section>
   <% } %>
@@ -115,25 +120,27 @@ var recent = site.posts.sort('-date').limit(recentLimit)
   </section>
   <% } %>
 
-  <% if (projects.length) { %>
-  <section class="ax-section" id="projects" aria-labelledby="ax-projects-title">
+  <% if (featured.length) { %>
+  <section class="ax-section" id="works" aria-labelledby="ax-works-title">
     <div class="ax-container">
       <div class="ax-section-head">
-        <h2 id="ax-projects-title">开源与代表项目</h2>
+        <h2 id="ax-works-title">精选作品</h2>
       </div>
-      <div class="ax-projects">
-        <% projects.forEach(function (item) { %>
-          <% var isExt = Boolean(item.external || /^https?:\/\//.test(String(item.path || ''))) %>
-          <a class="ax-project" href="<%= isExt ? item.path : url_for(item.path) %>"<%- isExt ? ' target="_blank" rel="noopener"' : '' %>>
-            <div class="ax-project__top">
-              <h3 class="ax-project__name"><%= item.name %></h3>
-              <% if (item.tag) { %><span class="ax-project__tag"><%= item.tag %></span><% } %>
-            </div>
-            <% if (item.summary) { %><p class="ax-project__summary"><%= item.summary %></p><% } %>
-            <span class="ax-project__cta"><%= item.cta || '查看详情 →' %></span>
-          </a>
+      <ol class="ax-works">
+        <% featured.forEach(function (item, index) { %>
+          <% var match = site.posts.filter(function (post) { return postPath(post) === normPath(item.path) }).first() %>
+          <li class="ax-works__item">
+            <a class="ax-works__link" href="<%= url_for(item.path) %>">
+              <span class="ax-works__index"><%= String(index + 1).padStart(2, '0') %></span>
+              <span class="ax-works__body">
+                <span class="ax-works__title"><%= match ? match.title : item.pitch %></span>
+                <span class="ax-works__note"><%= item.pitch %></span>
+              </span>
+              <span class="ax-works__tag <%= colorByTitle[item.series] || '' %>"><%= item.series %></span>
+            </a>
+          </li>
         <% }) %>
-      </div>
+      </ol>
     </div>
   </section>
   <% } %>
