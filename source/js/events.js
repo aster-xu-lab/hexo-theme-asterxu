@@ -292,6 +292,23 @@ AsterXuTheme.events = {
       }
       setActive(current);
     }
+    nav.addEventListener('click', function(e) {
+      var link = e.target.closest && e.target.closest('[data-year-target], [data-nav-target]');
+      if (!link) {
+        return;
+      }
+      var id = link.getAttribute('data-year-target') || link.getAttribute('data-nav-target');
+      var target = id ? document.getElementById(id) : null;
+      if (!target) {
+        return;
+      }
+      e.preventDefault();
+      target.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start'
+      });
+      setActive(id);
+    });
     syncActiveYear();
     AsterXuTheme.utils.listenScroll(syncActiveYear);
   },

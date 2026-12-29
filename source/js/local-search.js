@@ -113,24 +113,31 @@
       matches.push({ title: title, body: body, url: data.url, titleHits: titleHits, firstBodyHit: firstBodyHit });
     });
 
+    function highlightText(text, regex) {
+      var out = '';
+      var cursor = 0;
+      for (var found of text.matchAll(regex)) {
+        out += escapeHTML(text.slice(cursor, found.index));
+        out += '<mark class="search-word">' + escapeHTML(found[0]) + '</mark>';
+        cursor = found.index + found[0].length;
+      }
+      out += escapeHTML(text.slice(cursor));
+      return out;
+    }
+
     // 搜索索引按发布日期倒序，稳定排序保留同等级文章的顺序。
     matches.sort(function(a, b) { return b.titleHits - a.titleHits; });
     var resultHTML = matches.map(function(match) {
-      var link = '<a href="' + escapeHTML(match.url) + '" class="list-group-item list-group-item-action font-weight-bolder search-list-title">' + escapeHTML(match.title) + '</a>';
-      if (!match.body) return link;
-
-      var start = Number.isFinite(match.firstBodyHit) ? Math.max(0, match.firstBodyHit - 20) : 0;
-      var excerpt = match.body.slice(start, start + 100);
-      var marked = '';
-      var cursor = 0;
-      for (var found of excerpt.matchAll(highlight)) {
-        marked += escapeHTML(excerpt.slice(cursor, found.index));
-        marked += '<span class="search-word">' + escapeHTML(found[0]) + '</span>';
-        cursor = found.index + found[0].length;
+      var titleHtml = '<span class="ax-search-item__title">' + highlightText(match.title, highlight) + '</span>';
+      var excerptHtml = '';
+      if (match.body) {
+        var start = Number.isFinite(match.firstBodyHit) ? Math.max(0, match.firstBodyHit - 20) : 0;
+        var excerpt = match.body.slice(start, start + 100);
+        excerptHtml = '<span class="ax-search-item__excerpt">' +
+          (start ? '…' : '') + highlightText(excerpt, highlight) +
+          (start + excerpt.length < match.body.length ? '…' : '') + '</span>';
       }
-      marked += escapeHTML(excerpt.slice(cursor));
-      return link + '<p class="search-list-content">' + (start ? '…' : '') + marked +
-        (start + excerpt.length < match.body.length ? '…' : '') + '</p>';
+      return '<a href="' + escapeHTML(match.url) + '" class="ax-search-item search-list-title">' + titleHtml + excerptHtml + '</a>';
     }).join('');
 
     if (!matches.length) {

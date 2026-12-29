@@ -89,7 +89,23 @@ import_script(`
       listClass       : 'tocbot-list',
       isCollapsedClass: 'tocbot-is-collapsed',
       collapsibleClass: 'tocbot-is-collapsible',
-      scrollSmooth    : true,
+      scrollSmooth    : false,
+      onClick         : function(e) {
+        e.preventDefault();
+        var href = this.getAttribute('href') || '';
+        var id = decodeURIComponent(href.replace(/^#/, ''));
+        var target = id ? document.getElementById(id) : null;
+        if (target) {
+          var top = target.getBoundingClientRect().top + (window.scrollY || document.documentElement.scrollTop || 0) - 84;
+          window.scrollTo({
+            top: Math.max(0, top),
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+          });
+        }
+        if (mobileToc && mobileToc.open) {
+          mobileToc.open = false;
+        }
+      },
       includeTitleTags: true,
       headingsOffset  : -boardTop,
     }, CONFIG.toc);
