@@ -946,19 +946,19 @@ body:has(.ax-page) #nprogress
       border-color var(--ax-line)
 
     .note-primary
-      background-color var(--ax-c5-bg)
+      background-color var(--ax-note-primary-bg)
       border-color var(--ax-line)
 
     .note-success
-      background-color var(--ax-c3-bg)
+      background-color var(--ax-success-bg)
       border-color var(--ax-line)
 
     .note-warning
-      background-color var(--ax-c4-bg)
+      background-color var(--ax-warning-bg)
       border-color var(--ax-line)
 
     .note-danger
-      background-color var(--ax-c6-bg)
+      background-color var(--ax-danger-bg)
       border-color var(--ax-line)
 
     .note-default,
@@ -1029,7 +1029,7 @@ body:has(.ax-page) #nprogress
   .hljs-title.class_,
   .hljs-title.class_.inherited__,
   .hljs-title.function_
-    color var(--ax-c5)
+    color var(--ax-code-fn)
 
   .hljs-attr,
   .hljs-attribute,
@@ -1040,22 +1040,22 @@ body:has(.ax-page) #nprogress
   .hljs-selector-attr,
   .hljs-selector-class,
   .hljs-selector-id
-    color var(--ax-c4)
+    color var(--ax-code-attr)
 
   .hljs-regexp,
   .hljs-string,
   .hljs-meta .hljs-string
-    color var(--ax-c3)
+    color var(--ax-code-string)
 
   .hljs-built_in,
   .hljs-symbol
-    color var(--ax-c2)
+    color var(--ax-code-builtin)
 
   .hljs-name,
   .hljs-quote,
   .hljs-selector-tag,
   .hljs-selector-pseudo
-    color var(--ax-c6)
+    color var(--ax-code-tag)
 
   .hljs-subst,
   .hljs-emphasis,
@@ -1067,15 +1067,15 @@ body:has(.ax-page) #nprogress
     font-weight 600
 
   .hljs-bullet
-    color var(--ax-c4)
+    color var(--ax-code-attr)
 
   .hljs-addition
-    color var(--ax-c3)
-    background-color var(--ax-c3-bg)
+    color var(--ax-success)
+    background-color var(--ax-success-bg)
 
   .hljs-deletion
-    color var(--ax-c6)
-    background-color var(--ax-c6-bg)
+    color var(--ax-danger)
+    background-color var(--ax-danger-bg)
 
   .code-widget
     top .5rem
@@ -1100,8 +1100,8 @@ body:has(.ax-page) #nprogress
       color var(--ax-accent)
 
     &.is-copied
-      border-color var(--ax-c3)
-      color var(--ax-c3)
+      border-color var(--ax-success)
+      color var(--ax-success)
 
     .ax-inline-ico
       width 12px
@@ -1165,8 +1165,8 @@ body:has(.ax-page) #nprogress
     color var(--ax-accent)
 
   &.is-copied
-    border-color var(--ax-c3)
-    color var(--ax-c3)
+    border-color var(--ax-success)
+    color var(--ax-success)
 
 .ax-filter
   display flex
