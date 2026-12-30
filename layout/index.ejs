@@ -16,10 +16,13 @@ var homeGroupIds = new Set(homeGroups.map(function (group) { return group.id }))
 var otherSeries = seriesList.filter(function (s) { return !homeGroupIds.has(s.group) })
 
 var axPalette = ['ax-c1', 'ax-c2', 'ax-c3', 'ax-c4', 'ax-c5', 'ax-c6']
+var axPaletteSet = new Set(axPalette)
 var seriesColor = {}
 var colorByTitle = {}
 seriesList.forEach(function (s, i) {
-  var cls = axPalette[i % axPalette.length]
+  var raw = typeof s.color === 'string' ? s.color.trim() : ''
+  var custom = raw ? (raw.indexOf('ax-') === 0 ? raw : 'ax-' + raw) : ''
+  var cls = axPaletteSet.has(custom) ? custom : axPalette[i % axPalette.length]
   seriesColor[s.id] = cls
   colorByTitle[s.title] = cls
 })

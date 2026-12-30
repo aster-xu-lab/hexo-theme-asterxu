@@ -25,7 +25,7 @@ theme: asterxu
 - `navbar.github` 显示 GitHub 按钮。
 - 需要关于页时，创建一个使用 `layout: about` 的 Hexo 页面，并在 `navbar.menu` 中添加对应路径。`about.name` 设置姓名，页面 front matter 的 `lead` 设置简介。
 - 可在 `source/_data/home.yml` 中配置 `hero`（`title`、`eyebrow`、`lead`）、`featured`（文章 `path`、`pitch`、可选 `series`）和 `about`（`paragraphs` 和可选的 `link.path`、`link.label`）。
-- 已有系列生成器的站点可以用 `home.series_path` 指定已存在的导读入口，`source/_data/series.yml` 提供 `groups` 和 `series`，组简介可用 `home_note`。文章回链可由站点的 `series_for_post` 助手提供，返回系列名称和 ID。
+- 已有系列生成器的站点可以用 `home.series_path` 指定已存在的导读入口，`source/_data/series.yml` 提供 `groups` 和 `series`，组简介可用 `home_note`，系列条目支持可选 `color`（`c1`–`c6`）指定首页标签与圆点配色（未配置时按顺序轮转）。文章回链可由站点的 `series_for_post` 助手提供，返回系列名称和 ID。
 
 ## 本地验收
 
