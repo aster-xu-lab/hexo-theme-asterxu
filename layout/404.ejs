@@ -18,7 +18,8 @@ page.banner_mask_alpha = theme.page404.banner_mask_alpha
       <div class="ax-links">
         <% var menuLinks = (theme.navbar && theme.navbar.menu || []).map(function (m) { return m.link }) %>
         <a class="ax-link ax-link--accent" href="<%- url_for('/') %>">返回首页</a>
-        <a class="ax-link" href="<%- url_for('/archives/') %>">浏览全部文章</a>
+        <% var archiveUrl = '/' + String(config.archive_dir || 'archives').replace(/^\/+|\/+$/g, '') + '/' %>
+        <a class="ax-link" href="<%- url_for(archiveUrl) %>">浏览全部文章</a>
         <% if (menuLinks.indexOf('/series/') !== -1) { %>
           <a class="ax-link" href="<%- url_for('/series/') %>">系列导读</a>
         <% } %>

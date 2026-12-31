@@ -58,7 +58,9 @@ if (is_post()) {
 }
 var breadcrumbLd = null
 if (is_post()) {
-  var postCategory = page.categories && page.categories.length ? page.categories.first() : null
+  var postCategory = (theme.category && theme.category.enable === false)
+    ? null
+    : (page.categories && page.categories.length ? page.categories.first() : null)
   var breadcrumbItems = [
     { '@type': 'ListItem', position: 1, name: '首页', item: full_url_for('/') }
   ]

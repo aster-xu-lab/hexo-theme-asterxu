@@ -126,7 +126,8 @@ var recent = site.posts.sort('-date').limit(recentLimit)
           </li>
         <% }) %>
       </ul>
-      <p class="ax-more"><a href="<%= url_for('/archives/') %>">全部文章 →</a></p>
+      <% var archiveUrl = '/' + String(config.archive_dir || 'archives').replace(/^\/+|\/+$/g, '') + '/' %>
+      <p class="ax-more"><a href="<%= url_for(archiveUrl) %>">全部文章 →</a></p>
     </div>
   </section>
   <% } %>
