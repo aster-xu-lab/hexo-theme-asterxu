@@ -250,6 +250,20 @@
   // 当页面加载时，将显示模式设置为 localStorage 中自定义的值（如果有的话）
   applyCustomColorSchemaSettings();
 
+  // 系统深浅色切换时，自动模式下同步更新；用户手动选择后保持覆盖设置
+  var colorSchemaMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  function handleColorSchemaMediaQueryChange() {
+    if (validColorSchemaKeys[getLS(colorSchemaStorageKey)]) {
+      return;
+    }
+    applyCustomColorSchemaSettings();
+  }
+  if (colorSchemaMediaQuery.addEventListener) {
+    colorSchemaMediaQuery.addEventListener('change', handleColorSchemaMediaQueryChange);
+  } else if (colorSchemaMediaQuery.addListener) {
+    colorSchemaMediaQuery.addListener(handleColorSchemaMediaQueryChange);
+  }
+
   AsterXuTheme.utils.waitElementLoaded(colorToggleButtonSelector, function() {
     applyCustomColorSchemaSettings();
     var button = document.querySelector(colorToggleButtonSelector);
