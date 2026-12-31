@@ -87,8 +87,14 @@ var recent = site.posts.sort('-date').limit(recentLimit)
             <% if (item.summary) { %><p class="ax-project__summary"><%= item.summary %></p><% } %>
             <% if (Array.isArray(item.reads) && item.reads.length) { %>
               <ul class="ax-project__reads">
-                <% item.reads.forEach(function (read) { %>
-                  <li><a href="<%= url_for(read.path) %>"><%= read.title %></a></li>
+                <% item.reads.forEach(function (read, readIndex) { %>
+                  <li>
+                    <a class="ax-project__read" href="<%= url_for(read.path) %>">
+                      <span class="ax-project__read-idx" aria-hidden="true"><%= String(readIndex + 1).padStart(2, '0') %></span>
+                      <span class="ax-project__read-title"><%= read.title %></span>
+                      <svg class="ax-project__read-arrow" aria-hidden="true" focusable="false"><use href="#ax-icon-arrow-right"></use></svg>
+                    </a>
+                  </li>
                 <% }) %>
               </ul>
             <% } %>
