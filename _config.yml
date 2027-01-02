@@ -441,6 +441,7 @@ scroll_top_arrow:
 # See: https://hexo.io/docs/helpers.html#open-graph
 open_graph:
   enable: true
+  default_image: /img/asterxu/og-default.jpg
   twitter_card: summary_large_image
   twitter_id:
   twitter_site:

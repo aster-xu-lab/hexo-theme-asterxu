@@ -30,7 +30,10 @@ const requiredFiles = [
   'tags/index.html',
   'categories/index.html',
   '404.html',
-  'local-search.xml'
+  'local-search.xml',
+  'robots.txt',
+  'sitemap.xml',
+  'img/asterxu/og-default.jpg'
 ]
 
 function collectHtmlFiles(dir, base = dir, acc = []) {
@@ -59,6 +62,9 @@ try {
     fs.copyFileSync(path.join(siteDir, file), path.join(stage, file))
   }
   fs.cpSync(path.join(siteDir, 'source'), path.join(stage, 'source'), { recursive: true })
+  if (fs.existsSync(path.join(siteDir, 'scripts'))) {
+    fs.cpSync(path.join(siteDir, 'scripts'), path.join(stage, 'scripts'), { recursive: true })
+  }
   fs.symlinkSync(modules, path.join(stage, 'node_modules'), 'junction')
 
   const stagedTheme = path.join(stage, 'themes', 'asterxu')
@@ -88,6 +94,21 @@ try {
     assert.ok(searchXml.includes(expectedUrl), 'local-search.xml missing ' + expectedUrl)
   }
 
+  const robotsTxt = fs.readFileSync(path.join(out, 'robots.txt'), 'utf8')
+  assert.ok(robotsTxt.includes('Sitemap: ' + siteUrl + 'sitemap.xml'), 'robots.txt missing sitemap URL')
+
+  const sitemapXml = fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8')
+  assert.ok(!sitemapXml.includes('404.html'), 'sitemap.xml must not include 404.html')
+  for (const rel of ['', 'docs/', 'quick-start/', 'configuration/', 'kitchen-sink/', 'customization/', 'changelog/', 'about/']) {
+    assert.ok(sitemapXml.includes(`<loc>${siteUrl}${rel}</loc>`), 'sitemap.xml missing ' + siteUrl + rel)
+  }
+  for (const [, loc] of sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    assert.ok(loc.startsWith(siteUrl), 'sitemap.xml loc outside siteUrl: ' + loc)
+    const locPath = decodeURIComponent(new URL(loc).pathname).slice(root.length)
+    const locRel = (!locPath || locPath.endsWith('/')) ? (locPath + 'index.html') : locPath
+    assert.ok(fs.existsSync(path.join(out, locRel)), 'sitemap.xml references missing file: ' + locRel)
+  }
+
   const origin = new URL(siteUrl).origin
   const htmlFiles = collectHtmlFiles(out)
   const idCache = new Map()
@@ -100,10 +121,24 @@ try {
 
   const brokenLinks = []
   const brokenAnchors = []
+  const brokenOg = []
 
   for (const rel of htmlFiles) {
     const html = fs.readFileSync(path.join(out, rel), 'utf8')
     const baseUrl = new URL(rel, siteUrl)
+    for (const [, ogUrl] of html.matchAll(/<meta\s+property="og:image"\s+content="([^"]+)"/g)) {
+      const target = new URL(ogUrl, baseUrl)
+      if (target.origin !== origin) continue
+      const pathname = decodeURIComponent(target.pathname)
+      if (!pathname.startsWith(root)) {
+        brokenOg.push(`${rel} -> ${ogUrl} (outside root ${root})`)
+        continue
+      }
+      const ogRel = pathname.slice(root.length)
+      if (!fs.existsSync(path.join(out, ogRel))) {
+        brokenOg.push(`${rel} -> ${ogUrl} (missing ${ogRel})`)
+      }
+    }
     for (const [, ref] of html.matchAll(/\b(?:href|src)="([^"]*)"/g)) {
       if (!ref || /^(?:mailto:|tel:|javascript:|data:)/i.test(ref)) continue
       if (ref === '#') continue
@@ -146,6 +181,7 @@ try {
 
   assert.equal(brokenLinks.length, 0, 'Broken links:\n' + brokenLinks.join('\n'))
   assert.equal(brokenAnchors.length, 0, 'Broken anchors:\n' + brokenAnchors.join('\n'))
+  assert.equal(brokenOg.length, 0, 'Broken og:image:\n' + brokenOg.join('\n'))
 
   if (copyOutDir) {
     fs.rmSync(copyOutDir, { recursive: true, force: true })

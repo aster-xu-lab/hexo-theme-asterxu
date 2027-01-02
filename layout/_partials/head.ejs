@@ -15,7 +15,8 @@ if (description) {
   description = strip_html(description).replace(/\s+/g, ' ').trim().substring(0, 200).trim()
 }
 var inLanguage = page.lang || page.language || config.language
-var defaultOgImage = full_url_for('/img/og-default.jpg')
+var defaultOgImagePath = (theme.open_graph && theme.open_graph.default_image) || '/img/asterxu/og-default.jpg'
+var defaultOgImage = full_url_for(defaultOgImagePath)
 var ogImage = page.og_img || page.index_img
 var ogImagePath = ogImage ? String(ogImage).replace(/#.*$/, '') : ogImage
 var ogImageUrl = ogImagePath ? full_url_for(ogImagePath) : defaultOgImage
@@ -31,7 +32,7 @@ var ogHtml = ''
 if (theme.open_graph.enable) {
   ogHtml = open_graph(ogConfig)
   if (!ogHtml.includes('property="og:image"')) {
-    ogHtml = open_graph(Object.assign({}, ogConfig, { image: url_for('/img/og-default.jpg') }))
+    ogHtml = open_graph(Object.assign({}, ogConfig, { image: url_for(defaultOgImagePath) }))
   }
   ogHtml = ogHtml.replace(/(<meta (?:property="og:image"|name="twitter:image") content="[^"]*)#[^"]*"/g, '$1"')
 }

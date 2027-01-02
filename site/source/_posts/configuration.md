@@ -18,6 +18,7 @@ AsterXu Theme 默认开箱即用，所有站点级覆盖统一写入站点根目
 | --- | --- | --- |
 | `favicon` | `/img/asterxu/favicon.svg` | 浏览器标签页图标 |
 | `apple_touch_icon` | `/img/asterxu/apple-touch-icon.png` | Apple Touch 图标 |
+| `open_graph.default_image` | `/img/asterxu/og-default.jpg` | 默认 Open Graph 分享图 |
 | `tab_title_separator` | `" - "` | 标题分隔符 |
 | `canonical.enable` | `false` | 输出 `<link rel="canonical">`，开启前需在 `_config.yml` 配置 `url` |
 | `custom_css` | 空 | 相对 `source/` 的样式路径列表，如 `["/css/custom.css"]` |
