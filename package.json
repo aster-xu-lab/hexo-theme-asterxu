@@ -22,7 +22,7 @@
   ],
   "author": "AsterXu",
   "license": "GPL-3.0-or-later",
-  "homepage": "https://aster-xu-lab.github.io/",
+  "homepage": "https://aster-xu-lab.github.io/hexo-theme-asterxu/",
   "engines": {
     "node": ">=20.19.0"
   },

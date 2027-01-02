@@ -1,0 +1,71 @@
+hero:
+  eyebrow: "Hexo 8 轻量主题"
+  title: "AsterXu Theme"
+  lead: "面向技术写作与长文阅读的 Hexo 8 主题，内置本地搜索、深浅色自动跟随、响应式目录与语义化设计 Token。本站由主题本身自举构建。"
+  links:
+    - label: "快速开始"
+      path: "/quick-start/"
+      accent: true
+    - label: "全元素排版示例"
+      path: "/kitchen-sink/"
+    - label: "GitHub 仓库"
+      path: "https://github.com/aster-xu-lab/hexo-theme-asterxu"
+      external: true
+
+projects_title: "核心文档与示例"
+projects:
+  - name: "快速开始与安装"
+    tag: "Quick Start"
+    summary: "从环境准备、主题安装到 GitHub Pages 根路径与子路径部署的完整路径。"
+    path: "/quick-start/"
+    cta: "阅读指南 →"
+    reads:
+      - title: "环境要求与必需依赖"
+        path: "/quick-start/#环境要求"
+      - title: "安装与启用主题"
+        path: "/quick-start/#安装与启用"
+      - title: "GitHub Pages 部署与常见问题"
+        path: "/quick-start/#GitHub-Pages-部署"
+  - name: "配置与数据扩展"
+    tag: "Reference"
+    summary: "按模块拆解 _config.asterxu.yml 覆写项，以及 home.yml 与 series.yml 数据契约。"
+    path: "/configuration/"
+    cta: "查看配置 →"
+    reads:
+      - title: "导航栏、图标与本地搜索"
+        path: "/configuration/#导航栏与内置图标"
+      - title: "深色模式与自动跟随系统"
+        path: "/configuration/#深色模式"
+      - title: "首页 home.yml 数据契约"
+        path: "/configuration/#首页-home-yml-数据契约"
+  - name: "全元素排版样本"
+    tag: "Live Demo"
+    summary: "集中展示标题层级、代码块、表格、提示框、标签徽章、折叠块与脚注的实际渲染。"
+    path: "/kitchen-sink/"
+    cta: "浏览示例 →"
+    reads:
+      - title: "代码块与语法高亮"
+        path: "/kitchen-sink/#代码块与语法高亮"
+      - title: "内置 Tag 组件"
+        path: "/kitchen-sink/#内置-Tag-组件"
+      - title: "表格、列表与脚注"
+        path: "/kitchen-sink/#表格"
+  - name: "设计系统与版本演进"
+    tag: "Tokens & Release"
+    summary: "了解语义化 CSS 变量与布局基线，以及 Submodule 锁版本升级与回退流程。"
+    path: "/customization/"
+    cta: "样式定制 →"
+    secondary_cta:
+      label: "更新日志"
+      path: "/changelog/"
+    reads:
+      - title: "ax-tokens 语义变量速查"
+        path: "/customization/#ax-tokens-styl-语义变量速查"
+      - title: "通过 custom_css 无侵入覆写"
+        path: "/customization/#通过-custom-css-无侵入覆写"
+      - title: "更新日志与 Submodule 升级"
+        path: "/changelog/"
+
+recent_limit: 6
+recent_title: "全部文档与示例"
+recent_subtitle: "本站由 AsterXu Theme 自举构建，点击任意条目可直接体验阅读排版、目录与本地搜索"

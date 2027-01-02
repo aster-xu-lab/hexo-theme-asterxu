@@ -1,0 +1,24 @@
+title: AsterXu Theme
+subtitle: 面向技术写作的轻量 Hexo 主题
+description: 带本地搜索、深浅色模式、响应式目录与语义化设计 Token 的 Hexo 8 主题文档与在线示例站。
+author: AsterXu
+language: zh-CN
+timezone: Asia/Shanghai
+
+url: https://aster-xu-lab.github.io/hexo-theme-asterxu
+root: /hexo-theme-asterxu/
+permalink: :title/
+
+archive_dir: docs
+archive_generator:
+  per_page: 0
+  yearly: false
+  monthly: false
+  daily: false
+
+index_generator:
+  path: ''
+  per_page: 10
+  order_by: -date
+
+theme: asterxu

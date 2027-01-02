@@ -1,0 +1,62 @@
+canonical:
+  enable: true
+
+navbar:
+  blog_title: "AsterXu Theme"
+  github: https://github.com/aster-xu-lab/hexo-theme-asterxu
+  menu:
+    - { key: "home", link: "/", icon: "home" }
+    - { key: "archive", name: "文档", link: "/docs/", icon: "archive" }
+    - { key: "示例", name: "示例", link: "/kitchen-sink/", icon: "series" }
+    - { key: "tag", link: "/tags/", icon: "tag" }
+    - { key: "about", link: "/about/", icon: "user" }
+
+search:
+  enable: true
+  path: /local-search.xml
+  generate_path: /local-search.xml
+  field: all
+  content: true
+  hot_keywords:
+    - 快速开始
+    - 配置
+    - 设计 Token
+    - 深色模式
+    - 排版示例
+
+dark_mode:
+  enable: true
+  default: auto
+
+footer:
+  content: '
+    <span class="ax-footer__brand">AsterXu Theme</span>
+    <span class="ax-footer__sep">·</span>
+    <span>Hexo 8 轻量主题</span>
+    <span class="ax-footer__sep">·</span>
+    <a href="https://github.com/aster-xu-lab/hexo-theme-asterxu" target="_blank" rel="noopener">GitHub</a>
+    <span class="ax-footer__sep">·</span>
+    <a href="https://github.com/aster-xu-lab/hexo-theme-asterxu/releases" target="_blank" rel="noopener">Releases</a>
+    <span class="ax-footer__sep">·</span>
+    <a href="https://aster-xu-lab.github.io/" target="_blank" rel="noopener">示范博客</a>
+    <span class="ax-footer__sep">·</span>
+    <a href="https://github.com/aster-xu-lab/hexo-theme-asterxu/blob/main/LICENSE" target="_blank" rel="noopener">GPLv3</a>
+  '
+
+post:
+  meta:
+    wordcount:
+      enable: true
+    min2read:
+      enable: true
+  toc:
+    enable: true
+    expand_all: true
+  copyright:
+    enable: false
+  mermaid:
+    enable: true
+    specific: true
+
+about:
+  name: "AsterXu Theme"

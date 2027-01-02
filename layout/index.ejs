@@ -72,7 +72,7 @@ var recent = site.posts.sort('-date').limit(recentLimit)
   <section class="ax-section" id="projects" aria-labelledby="ax-projects-title">
     <div class="ax-container">
       <div class="ax-section-head">
-        <h2 id="ax-projects-title">开源与代表项目</h2>
+        <h2 id="ax-projects-title"><%= homeData.projects_title || '开源与代表项目' %></h2>
       </div>
       <div class="ax-projects">
         <% projects.forEach(function (item) { %>
@@ -115,8 +115,8 @@ var recent = site.posts.sort('-date').limit(recentLimit)
   <section class="ax-section" id="updates" aria-labelledby="ax-updates-title">
     <div class="ax-container">
       <div class="ax-section-head">
-        <h2 id="ax-updates-title">最近更新</h2>
-        <p>共 <%= site.posts.length %> 篇工程笔记，持续更新</p>
+        <h2 id="ax-updates-title"><%= homeData.recent_title || '最近更新' %></h2>
+        <p><%= homeData.recent_subtitle || ('共 ' + site.posts.length + ' 篇工程笔记，持续更新') %></p>
       </div>
       <ul class="ax-updates">
         <% recent.forEach(function (post) { %>
@@ -142,11 +142,11 @@ var recent = site.posts.sort('-date').limit(recentLimit)
   <section class="ax-section" id="works" aria-labelledby="ax-works-title">
     <div class="ax-container">
       <div class="ax-section-head">
-        <h2 id="ax-works-title">精选作品</h2>
+        <h2 id="ax-works-title"><%= homeData.featured_title || '精选作品' %></h2>
       </div>
       <ol class="ax-works">
         <% featured.forEach(function (item, index) { %>
-          <% var match = site.posts.filter(function (post) { return postPath(post) === normPath(item.path) }).first() %>
+          <% var match = site.posts.filter(function (post) { return postPath(post) === normPath(url_for(item.path)) }).first() %>
           <li class="ax-works__item">
             <a class="ax-works__link" href="<%= url_for(item.path) %>">
               <span class="ax-works__index"><%= String(index + 1).padStart(2, '0') %></span>
